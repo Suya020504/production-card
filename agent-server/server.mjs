@@ -6,6 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProductionAgent, getModelChain } from './lib/agent.mjs';
+import respondHandler from './api/respond.js';
+import cardHandler from './api/card.js';
+import healthHandler from './api/health.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3080);
@@ -32,14 +35,41 @@ const server = http.createServer(async (req, res) => {
   }
 
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  const shimRes = {
+    statusCode: 200,
+    headers: {},
+    setHeader(k, v) { this.headers[k] = v; },
+    status(c) { this.statusCode = c; return this; },
+    json(obj) {
+      res.writeHead(this.statusCode, { 'Content-Type': 'application/json; charset=utf-8', ...this.headers });
+      res.end(JSON.stringify(obj));
+    },
+    end(b = '') {
+      res.writeHead(this.statusCode, this.headers);
+      res.end(b);
+    },
+  };
+  const shimReq = {
+    method: req.method,
+    query: Object.fromEntries(url.searchParams.entries()),
+    body: {},
+  };
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return sendJson(res, 200, {
-      ok: true,
-      service: 'dabom-production-card-agent',
-      models: getModelChain().map(c => `${c.provider}/${c.model}`),
-      failover: 'primary -> fallback -> deterministic-safety-net',
-    });
+    return healthHandler(shimReq, shimRes);
+  }
+
+  if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/api/respond') {
+    if (req.method === 'POST') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      try { shimReq.body = JSON.parse(body || '{}'); } catch { shimReq.body = {}; }
+    }
+    return respondHandler(shimReq, shimRes);
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/card') {
+    return cardHandler(shimReq, shimRes);
   }
 
   if (req.method === 'POST' && url.pathname === '/api/agent') {
