@@ -629,10 +629,10 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
    <details id="bmkFailoverBox"><summary>실제 3단계 자동 페일오버(OpenAI → Anthropic Claude) 실측 응답 3건 보기</summary><div id="bmkSamples" class="stack" style="margin-top:10px"></div></details>
   </div>
   <div class="card" data-sub="arch">
-   <div class="ch"><h2>4. 진흥원 원자료 심화 분석 — 소비기한 구조 &amp; 폐업 영업기간</h2><span class="src">품목제조보고 목록 106,334건 · 폐업정보 24,562곳 직접 집계 (비식별)</span></div>
+   <div class="ch"><h2>4. 진흥원 원자료 심화 분석 — 유통·소비기한 구조 &amp; 폐업 영업기간</h2><span class="src">품목제조보고 목록 106,334건(2023년 소비기한 전환 전후 포함) · 폐업정보 24,562곳 직접 집계</span></div>
    <div class="grid2">
     <div class="stack" style="gap:10px">
-     <h3 style="font-size:14.5px">대분류별 소비기한(유통기한) 구간 분포</h3>
+     <h3 style="font-size:14.5px">대분류별 유통·소비기한 구간 분포</h3>
      <div class="leg"><span><i style="background:var(--up)"></i>7일 이하(초단기)</span><span><i style="background:var(--warn)"></i>8~30일</span><span><i style="background:var(--a2)"></i>1~6개월</span><span><i style="background:var(--s-prod)"></i>6개월 초과(장기)</span></div>
      <div class="sh-bars" id="shelfBars"></div>
      <p class="sub sm">즉석섭취(중앙값 2.5일, 7일 이하 92.7%)와 즉석조리(중앙값 360.0일, 6개월 초과 72.1%)는 극명히 갈리며, 밀키트(간편조리세트, 중앙값 10.0일)는 7일 이하 냉장(42.2%)과 6개월 초과 냉동·실온(42.8%)으로 양극화돼 있습니다. (유형 구조 특성 설명이며 인과 단정 아님)</p>
@@ -653,7 +653,16 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
   <div class="card" data-sub="data"><div class="ch"><h2>검증 기록</h2><span class="src">과제 개발 계획서의 검증 8항목</span></div><div class="tw"><table id="vrec"></table></div></div>
   <div class="card" data-sub="data"><div class="ch"><h2>화면 자동 점검 (V7)</h2><span class="src">페이지를 열 때마다 화면 값과 집계를 다시 대조</span></div><div class="chk" id="chk"></div></div>
 
-  <div class="phead" data-sub="tables"><h1>대조표</h1><p>통계 책자와 맞춰 본 표, 기존·신규 업체 비교 표예요.</p></div>
+  <div class="phead" data-sub="tables"><h1>대조표 · 통계적 강건성</h1><p>통계 책자 합계 대조(V1), 기존·신규 업체 비교(Q2), 부분식별·좌측절단·규모 효과(E1) 요약이에요.</p></div>
+  <div class="card" data-sub="tables">
+   <div class="ch"><h2>통계적 강건성 및 탐색 분석 요약</h2><span class="src">업체 군집 부트스트랩 B=2,000(시드 20261123) · 관측 연관성(인과 단정 아님)</span></div>
+   <div class="lkgrid">
+    <div class="lkbox"><span class="k">Manski 부분식별 구간 축소</span><span class="v">22.1~30.5%</span><span class="d">15개 합계(n=72,919) 단순 상한 80.2% → 목록 반영 30.5% (식별 폭 85.5% 축소)</span></div>
+    <div class="lkbox"><span class="k">좌측 절단 민감도 (2018+)</span><span class="v">중앙 0.0%p</span><span class="d">14개 유형(n≥100) 최대 차이 1.3%p · 2016 이전 허가 0.5%로 왜곡 미미</span></div>
+    <div class="lkbox"><span class="k">탐색 E1 · 초기 규모(Q4 vs Q1)</span><span class="v">13/14↑ (+17.0%p)</span><span class="d">정확 부호검정 p=0.0018 · 초단기 즉석섭취군(김밥 -3.1%p)은 예외</span></div>
+    <div class="lkbox"><span class="k">교차 순위상관 (14개 유형)</span><span class="v">ρ = -0.854</span><span class="d">새 번호 비중 vs 3년 확인율(p=0.0001) · 유통·소비기한 ρ=+0.521(p=0.0562)</span></div>
+   </div>
+  </div>
   <div class="card" data-sub="tables"><div class="ch"><h2>주비교: 기존 업체 번호와 신규 업체 번호 (Q2)</h2><span class="src">업체 단위 재표집 2,000회 · Holm 보정</span></div><p class="sub">그 유형을 이미 생산하던 업체가 낸 번호와, 그 해 처음 그 유형을 생산한 업체의 번호를 15개 유형 합계로 비교했습니다.</p><div class="tw"><table id="q2t"></table></div><p class="sub sm" id="q2note"></p></div>
   <div class="card" data-sub="tables"><div class="ch"><h2>통계 책자와 합계 대조 (V1)</h2><span class="src" id="v1sum"></span></div><p class="sub">번호별 생산량을 유형마다 더한 값과 식약처 「식품 등의 생산실적」 유형 합계(톤)입니다. 차이 1톤 이하를 일치로, 5% 이상을 원인 점검 대상으로 봅니다.</p><div class="tw"><table id="v1t"></table></div></div>
 
