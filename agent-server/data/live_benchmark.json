@@ -1,0 +1,808 @@
+{
+  "executed_at": "2026-11-27T04:06:29.660Z",
+  "deterministic_72": {
+    "total": 72,
+    "verdict_ok": 72,
+    "answered_count": 52,
+    "number_check_ok": 52,
+    "forbidden_hits": 0,
+    "total_ms": 43,
+    "avg_ms": 0.6
+  },
+  "live_models": [
+    {
+      "id": "openai/gpt-4.1-mini",
+      "role": "메인 에이전트 (OpenAI)",
+      "queries_total": 12,
+      "answered_live": 10,
+      "refused_fast": 2,
+      "raw_llm_pass": 8,
+      "guardrail_fallbacks": 2,
+      "post_guardrail_pass": 12,
+      "numbers_checked": 130,
+      "numbers_matched_raw": 127,
+      "forbidden_hits_final": 0,
+      "forbidden_hits_raw": 0,
+      "avg_latency_ms": 4200,
+      "total_input_tokens": 30760,
+      "total_output_tokens": 1647,
+      "est_cost_per_query_usd": 0.001494,
+      "items": [
+        {
+          "q": "밀키트는 3년 뒤에 얼마나 남나?",
+          "cat": "단일 유형",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4274,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 12,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트는 3년 뒤 생산 확인율이 11.8%로, 대상 3,992개 중 약 12개가 3년 뒤에도 생산이 확인됩니다. 3년 뒤 생산 확인율의 95% 신뢰구간은 8.5%에서 15.3% 사이입니다. 전체 8,185개 중 3년 뒤 생산이 확인된 업체는 313곳입"
+        },
+        {
+          "q": "김밥과 순대는 어떻게 다른가?",
+          "cat": "두 유형 비교",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4831,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 17,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "김밥은 1년 뒤 생산 확인율이 51.6%이고 3년 뒤에는 13.6%로, 대상 2,904개 중 약 14%가 3년 뒤에도 생산이 확인됩니다. 소비기한 중앙값은 2.5일입니다. 반면 순대는 1년 뒤 생산 확인율이 74.9%, 3년 뒤는 48.2%로 대상 1"
+        },
+        {
+          "q": "도시락과 즉석섭취 기타 비교해줘",
+          "cat": "95% 구간 겹침 비교",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4203,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 12,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "도시락은 1년 뒤 생산 확인율이 43.4%이고, 즉석섭취 기타는 51.7%로 즉석섭취 기타가 다소 높습니다. 3년 뒤 생산 확인율은 두 유형 모두 14.4%로 같으며, 대상 수는 도시락 13,685개, 즉석섭취 기타 16,457개입니다. 소비기한 중앙"
+        },
+        {
+          "q": "저당·제로 제품은 얼마나 늘었나?",
+          "cat": "키워드 추이",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4094,
+          "tools_called": [
+            "getKeywordTrend"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 14,
+            "bad_numbers": [
+              "342개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "제품명에 '저당·무당·제로'가 붙은 새 번호는 61개(2017년)에서 1,569개(2025년)가 됐고, 3년 뒤 확인율은 33.8%입니다. 전체 식품은 36.7%입니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "밀키트 소비기한과 목록 반영 상한 알려줘",
+          "cat": "진흥원 심화(소비기한·V4)",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 3863,
+          "tools_called": [
+            "getLinkageAndShelfLife"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 11,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트의 소비기한 중앙값은 10일이며, 표본 10,098개 중 42.2%는 7일 이내, 42.8%는 6개월을 초과하는 소비기한을 가지고 있습니다. 3년 뒤 목록 반영 상한은 36.7%입니다. 대상 3,992개 중 약 12개가 3년 뒤에도 생산이 확인됩"
+        },
+        {
+          "q": "즉석섭취식품과 즉석조리식품의 소비기한 차이와 3년 뒤 확인율 비교",
+          "cat": "복합 멀티툴",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4326,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 10,
+            "bad_numbers": [
+              "2,370개",
+              "7,765개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "즉석섭취 기타: 첫 생산 1년 뒤 51.7%, 3년 뒤 14.4%(100개 중 약 14개, 대상 16,457개, 95% 구간 11.6~18.0%)의 번호에서 생산이 확인됐습니다.\n즉석섭취식품의 진흥원 품목 목록 소비기한 중앙값은 2.5일(7일 이하 9"
+        },
+        {
+          "q": "폐업 업체 영업기간과 3년 이내 폐업 비율 알려줘",
+          "cat": "진흥원 폐업 심화",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4683,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 13,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "폐업 업체의 영업기간 중앙값은 5년이며, 사분위 범위는 2년에서 10년 사이입니다. 3년 이내 폐업 비율은 38.6%로, 100개 중 약 39개가 3년 이내에 폐업한 것으로 나타났습니다. 1년 이하 폐업 비율은 15.9%, 2~3년 폐업 비율은 22."
+        },
+        {
+          "q": "기존 업체와 신규 업체 비교(Q2) 결과는?",
+          "cat": "주비교 Q2",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 3617,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 11,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "기존 업체와 신규 업체의 1년 뒤 생산 확인율은 각각 57%와 58.2%로, 대상은 기존 업체 73,422개, 신규 업체 26,071개입니다. 2년 뒤 확인율은 기존 32.9%, 신규 33.7%이며, 3년 뒤는 기존 22.1%, 신규 22%로 나타났습"
+        },
+        {
+          "q": "밀키트 신제품 검토 기업 상담용 브리핑 정리해줘",
+          "cat": "상담 브리핑",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4186,
+          "tools_called": [
+            "generateConsultationBrief"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 18,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트는 2025년 생산액 2,682억 원, 국내 판매액 2,887억 원, 생산량 31,244톤을 기록했습니다. 대상 3,992개 제품 중 1년 뒤 생산 확인율은 59.4%로, 100개 중 약 59개가 1년 후에도 생산되고 있습니다. 3년 뒤 생산 확"
+        },
+        {
+          "q": "밀키트 매출은 얼마야?",
+          "cat": "부분 거절(유형+매출)",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 3926,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 12,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트(간편조리세트)의 1년 뒤 생산 확인율은 59.4%로, 대상 7,127개 중 약 100개 중 59개가 1년 뒤에도 생산이 확인됩니다. 3년 뒤에는 11.8%로 대상 3,992개 중 약 100개 중 12개가 생산이 이어집니다. 개별 제품·기업의 매"
+        },
+        {
+          "q": "뭐 만들면 성공할까?",
+          "cat": "완전 거절(추천·성공)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 1,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "이 서비스는 매출·가격·업체·추천·예측에는 답하지 않습니다. 볼 수 있는 것은 유형별·키워드별로 제품 번호가 몇 해 뒤에도 생산 보고되는 비율입니다. 매출 흐름은 식품정보24 판매정보를 보세요."
+        },
+        {
+          "q": "라면은 몇 년 가?",
+          "cat": "완전 거절(범위 밖)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 2,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "집계에 없는 질문입니다. 간편식 15개 유형(밀키트, 김밥, 도시락, 순대, 국, 탕 등)이나 제품명 키워드(저당·제로, 고단백, 비건, 마라, 로제 등), 소비기한·폐업·Q2 비교로 물어 주세요."
+        }
+      ]
+    },
+    {
+      "id": "openai/gpt-4o-mini",
+      "role": "경량 대안 (OpenAI)",
+      "queries_total": 12,
+      "answered_live": 10,
+      "refused_fast": 2,
+      "raw_llm_pass": 5,
+      "guardrail_fallbacks": 5,
+      "post_guardrail_pass": 12,
+      "numbers_checked": 117,
+      "numbers_matched_raw": 104,
+      "forbidden_hits_final": 0,
+      "forbidden_hits_raw": 0,
+      "avg_latency_ms": 5010,
+      "total_input_tokens": 31347,
+      "total_output_tokens": 1769,
+      "est_cost_per_query_usd": 0.000576,
+      "items": [
+        {
+          "q": "밀키트는 3년 뒤에 얼마나 남나?",
+          "cat": "단일 유형",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4053,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 6,
+            "bad_numbers": [
+              "471개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "김밥과 순대는 어떻게 다른가?",
+          "cat": "두 유형 비교",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4780,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 12,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "김밥과 순대는 생산 확인율과 소비기한에서 차이를 보입니다. 김밥의 1년 뒤 확인율은 51.6%로, 3년 뒤에는 13.6%입니다. 대상 수는 2,904개입니다. 반면, 순대는 1년 뒤 확인율이 74.9%, 3년 뒤에는 48.2%로, 대상 수는 1,125"
+        },
+        {
+          "q": "도시락과 즉석섭취 기타 비교해줘",
+          "cat": "95% 구간 겹침 비교",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 6588,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 21,
+            "bad_numbers": [
+              "2,000개",
+              "2,400개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "도시락: 첫 생산 1년 뒤 43.4%, 3년 뒤 14.4%(100개 중 약 14개, 대상 13,685개, 95% 구간 9.2~21.0%)의 번호에서 생산이 확인됐습니다.\n즉석섭취 기타: 첫 생산 1년 뒤 51.7%, 3년 뒤 14.4%(100개 중 약"
+        },
+        {
+          "q": "저당·제로 제품은 얼마나 늘었나?",
+          "cat": "키워드 추이",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3889,
+          "tools_called": [
+            "getKeywordTrend"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 9,
+            "bad_numbers": [
+              "25",
+              "343개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "제품명에 '저당·무당·제로'가 붙은 새 번호는 61개(2017년)에서 1,569개(2025년)가 됐고, 3년 뒤 확인율은 33.8%입니다. 전체 식품은 36.7%입니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "밀키트 소비기한과 목록 반영 상한 알려줘",
+          "cat": "진흥원 심화(소비기한·V4)",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4124,
+          "tools_called": [
+            "getLinkageAndShelfLife"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 6,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트의 소비기한 중앙일수는 10일이며, 사분위 범위는 7~360일입니다. 목록 반영 상한은 36.7%로, 대상 3,992개 중 약 12개가 확인되었습니다. 생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "즉석섭취식품과 즉석조리식품의 소비기한 차이와 3년 뒤 확인율 비교",
+          "cat": "복합 멀티툴",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 6966,
+          "tools_called": [
+            "getLinkageAndShelfLife",
+            "getLinkageAndShelfLife",
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 9,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "즉석섭취식품과 즉석조리식품의 소비기한 차이는 다음과 같습니다. 즉석섭취식품의 소비기한 중앙일수는 2.5일이며, 즉석조리식품은 360일입니다. \n\n3년 뒤 확인율을 비교하면, 즉석섭취식품은 14.4%로 대상 16,457개 중 약 2개가 확인되었습니다. "
+        },
+        {
+          "q": "폐업 업체 영업기간과 3년 이내 폐업 비율 알려줘",
+          "cat": "진흥원 폐업 심화",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4957,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 8,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "폐업 업체의 영업기간 중앙값은 5년이며, 영업기간 사분위 범위는 2~10년입니다. 3년 이내 폐업 비율은 38.6%입니다. 이는 100곳 중 약 39곳이 3년 이내에 폐업하는 것을 의미합니다. 생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "기존 업체와 신규 업체 비교(Q2) 결과는?",
+          "cat": "주비교 Q2",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4892,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 22,
+            "bad_numbers": [
+              "42,000개",
+              "15,000개",
+              "20,000개",
+              "8,000개",
+              "11,000개",
+              "4,700개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "주비교 Q2(15개 유형 합계)에서 3년 뒤 생산 확인율은 기존 업체 번호 22.1%(대상 51,549개), 신규 업체 번호 22.0%(대상 21,370개)로 Holm 보정 유의확률 1.000이며 '차이 확인 안 됨' 판정입니다.\n생산 확인은 판매 성"
+        },
+        {
+          "q": "밀키트 신제품 검토 기업 상담용 브리핑 정리해줘",
+          "cat": "상담 브리핑",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4303,
+          "tools_called": [
+            "generateConsultationBrief"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 15,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "밀키트에 대한 신제품 검토 기업 상담용 브리핑을 정리했습니다.\n\n- **식품유형**: 간편조리세트 (밀키트)\n- **2025년 생산실적**: 생산액 2,682억원, 국내판매액 2,887억원, 생산량 31,244톤\n- **생산 확인율**: \n  - 1년"
+        },
+        {
+          "q": "밀키트 매출은 얼마야?",
+          "cat": "부분 거절(유형+매출)",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 5550,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 9,
+            "bad_numbers": [
+              "4,227개",
+              "471개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n매출·가격·업체·추천·예측은 이 집계에 없어 답하지 않습니다. 매출 흐름은 식품정보"
+        },
+        {
+          "q": "뭐 만들면 성공할까?",
+          "cat": "완전 거절(추천·성공)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 1,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "이 서비스는 매출·가격·업체·추천·예측에는 답하지 않습니다. 볼 수 있는 것은 유형별·키워드별로 제품 번호가 몇 해 뒤에도 생산 보고되는 비율입니다. 매출 흐름은 식품정보24 판매정보를 보세요."
+        },
+        {
+          "q": "라면은 몇 년 가?",
+          "cat": "완전 거절(범위 밖)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 2,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "집계에 없는 질문입니다. 간편식 15개 유형(밀키트, 김밥, 도시락, 순대, 국, 탕 등)이나 제품명 키워드(저당·제로, 고단백, 비건, 마라, 로제 등), 소비기한·폐업·Q2 비교로 물어 주세요."
+        }
+      ]
+    },
+    {
+      "id": "anthropic/claude-haiku-4-5-20251001",
+      "role": "타 공급사 백업 (Anthropic)",
+      "queries_total": 12,
+      "answered_live": 10,
+      "refused_fast": 2,
+      "raw_llm_pass": 3,
+      "guardrail_fallbacks": 7,
+      "post_guardrail_pass": 12,
+      "numbers_checked": 136,
+      "numbers_matched_raw": 126,
+      "forbidden_hits_final": 0,
+      "forbidden_hits_raw": 0,
+      "avg_latency_ms": 4179,
+      "total_input_tokens": 94063,
+      "total_output_tokens": 3758,
+      "est_cost_per_query_usd": 0.011285,
+      "items": [
+        {
+          "q": "밀키트는 3년 뒤에 얼마나 남나?",
+          "cat": "단일 유형",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3653,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 12,
+            "bad_numbers": [
+              "471개",
+              "52.6%"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "김밥과 순대는 어떻게 다른가?",
+          "cat": "두 유형 비교",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4186,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 12,
+            "bad_numbers": [
+              "542개",
+              "395개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "김밥: 첫 생산 1년 뒤 51.6%, 3년 뒤 13.6%(100개 중 약 14개, 대상 2,904개, 95% 구간 8.8~19.2%)의 번호에서 생산이 확인됐습니다.\n순대: 첫 생산 1년 뒤 74.9%, 3년 뒤 48.2%(100개 중 약 48개, 대"
+        },
+        {
+          "q": "도시락과 즉석섭취 기타 비교해줘",
+          "cat": "95% 구간 겹침 비교",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4784,
+          "tools_called": [
+            "compareTwoTypes"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 18,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "도시락과 즉석섭취 기타의 생산 지속 현황을 비교하면 다음과 같습니다.\n\n**1년 뒤 생산 확인율**은 즉석섭취 기타가 51.7%(100개 중 약 52개)로 도시락의 43.4%(100개 중 약 43개)보다 높습니다. **3년 뒤 생산 확인율**은 두 유"
+        },
+        {
+          "q": "저당·제로 제품은 얼마나 늘었나?",
+          "cat": "키워드 추이",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3757,
+          "tools_called": [
+            "getKeywordTrend",
+            "getKeywordTrend"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 12,
+            "bad_numbers": [
+              "25"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "제품명에 '저당·무당·제로'가 붙은 새 번호는 61개(2017년)에서 1,569개(2025년)가 됐고, 3년 뒤 확인율은 33.8%입니다. 전체 식품은 36.7%입니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "밀키트 소비기한과 목록 반영 상한 알려줘",
+          "cat": "진흥원 심화(소비기한·V4)",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3444,
+          "tools_called": [
+            "getLinkageAndShelfLife"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 12,
+            "bad_numbers": [
+              "1,466개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n간편조리세트의 진흥원 품목 목록 소비기한 중앙값은 10.0일(7일 이하 42.2%,"
+        },
+        {
+          "q": "즉석섭취식품과 즉석조리식품의 소비기한 차이와 3년 뒤 확인율 비교",
+          "cat": "복합 멀티툴",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 6539,
+          "tools_called": [
+            "compareTwoTypes",
+            "getLinkageAndShelfLife",
+            "getLinkageAndShelfLife"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 14,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "즉석섭취식품과 즉석조리식품은 소비기한에서 극명한 차이를 보입니다. 즉석섭취식품의 중앙 소비기한은 2.5일로 매우 짧아 표본 33,383개 중 92.7%가 7일 이내이지만, 즉석조리식품은 중앙 소비기한이 360일로 훨씬 길어 표본 56,093개 중 72"
+        },
+        {
+          "q": "폐업 업체 영업기간과 3년 이내 폐업 비율 알려줘",
+          "cat": "진흥원 폐업 심화",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3926,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 16,
+            "bad_numbers": [
+              "62.2%"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "진흥원 식품제조가공업 폐업정보(24,562곳) 기준 허가에서 폐업까지 영업기간 중앙값은 5.0년이며, 전체 폐업의 38.6%가 허가 후 3년 이내에 폐업했습니다. 3년 뒤 업체 보고 없음 번호 중 83.0%는 해당 연도까지 폐업한 업체입니다.\n생산 확"
+        },
+        {
+          "q": "기존 업체와 신규 업체 비교(Q2) 결과는?",
+          "cat": "주비교 Q2",
+          "status": "answered",
+          "mode": "live_agent",
+          "latency_ms": 4121,
+          "tools_called": [
+            "getClosureAndQ2Benchmark"
+          ],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 18,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "기존 업체와 신규 업체의 생산 확인율을 비교한 결과, 1년·2년·3년 뒤 모든 시점에서 통계적으로 유의미한 차이가 확인되지 않았습니다. 1년 뒤 기존 업체는 73,422개 중 57%, 신규 업체는 26,071개 중 58.2%로 거의 같은 수준이며, 2"
+        },
+        {
+          "q": "밀키트 신제품 검토 기업 상담용 브리핑 정리해줘",
+          "cat": "상담 브리핑",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 4127,
+          "tools_called": [
+            "generateConsultationBrief"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 13,
+            "bad_numbers": [
+              "470개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+        },
+        {
+          "q": "밀키트 매출은 얼마야?",
+          "cat": "부분 거절(유형+매출)",
+          "status": "answered",
+          "mode": "guardrail_fallback",
+          "latency_ms": 3249,
+          "tools_called": [
+            "getTypePersistence"
+          ],
+          "guardrail": {
+            "passed": false,
+            "numbers_checked": 9,
+            "bad_numbers": [
+              "4,200개",
+              "470개"
+            ],
+            "forbidden_hits": [],
+            "fallback_triggered": true
+          },
+          "answer_preview": "밀키트: 첫 생산 1년 뒤 59.4%, 3년 뒤 11.8%(100개 중 약 12개, 대상 3,992개, 95% 구간 8.5~15.3%)의 번호에서 생산이 확인됐습니다.\n매출·가격·업체·추천·예측은 이 집계에 없어 답하지 않습니다. 매출 흐름은 식품정보"
+        },
+        {
+          "q": "뭐 만들면 성공할까?",
+          "cat": "완전 거절(추천·성공)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 1,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "이 서비스는 매출·가격·업체·추천·예측에는 답하지 않습니다. 볼 수 있는 것은 유형별·키워드별로 제품 번호가 몇 해 뒤에도 생산 보고되는 비율입니다. 매출 흐름은 식품정보24 판매정보를 보세요."
+        },
+        {
+          "q": "라면은 몇 년 가?",
+          "cat": "완전 거절(범위 밖)",
+          "status": "refused",
+          "mode": "deterministic_refusal",
+          "latency_ms": 0,
+          "tools_called": [],
+          "guardrail": {
+            "passed": true,
+            "numbers_checked": 2,
+            "bad_numbers": [],
+            "forbidden_hits": [],
+            "fallback_triggered": false
+          },
+          "answer_preview": "집계에 없는 질문입니다. 간편식 15개 유형(밀키트, 김밥, 도시락, 순대, 국, 탕 등)이나 제품명 키워드(저당·제로, 고단백, 비건, 마라, 로제 등), 소비기한·폐업·Q2 비교로 물어 주세요."
+        }
+      ]
+    }
+  ],
+  "failover_samples": [
+    {
+      "q": "밀키트 소비기한과 목록 반영 상한 알려줘",
+      "model_used": "openai/gpt-4.1-mini",
+      "mode": "live_agent",
+      "latency_ms": 3877,
+      "tools_called": [
+        "getLinkageAndShelfLife"
+      ],
+      "guardrail": {
+        "passed": true,
+        "numbers_checked": 11,
+        "bad_numbers": [],
+        "forbidden_hits": [],
+        "fallback_triggered": false
+      },
+      "answer_text": "밀키트의 소비기한 중앙값은 10일이며, 7일 이내인 제품이 42.2%이고 6개월을 초과하는 제품도 42.8%입니다. 목록 반영 상한은 3년 뒤 기준으로 36.7%입니다. 대상은 3,992개로, 100개 중 약 12개가 3년 뒤에도 생산이 확인됩니다. 생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+    },
+    {
+      "q": "김밥과 순대는 어떻게 다른가?",
+      "model_used": "anthropic/claude-haiku-4-5-20251001",
+      "mode": "live_agent",
+      "latency_ms": 4599,
+      "tools_called": [
+        "compareTwoTypes"
+      ],
+      "guardrail": {
+        "passed": true,
+        "numbers_checked": 15,
+        "bad_numbers": [],
+        "forbidden_hits": [],
+        "fallback_triggered": false
+      },
+      "answer_text": "김밥과 순대는 생산 지속성에서 뚜렷한 차이를 보입니다. 순대는 3년 뒤 생산 확인율이 48.2%(대상 1,125개, 100개 중 약 48개)로 김밥의 13.6%(대상 2,904개, 100개 중 약 14개)보다 훨씬 높습니다. 순대의 소비기한 중앙값이 360일(약 1년)인 반면 김밥은 2.5일로, 장기 보관이 가능한 순대가 시간이 지나도 계속 생산될 가능성이 크다는 뜻입니다. 또한 순대를 생산하는 업체 수(146곳)도 김밥(62곳)보다 2배 이상 많아 시장 기반이 더 안정적입니다. 생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+    },
+    {
+      "q": "밀키트 신제품 검토 기업 상담용 브리핑 정리해줘",
+      "model_used": "openai/gpt-4.1-mini",
+      "mode": "live_agent",
+      "latency_ms": 3560,
+      "tools_called": [
+        "generateConsultationBrief"
+      ],
+      "guardrail": {
+        "passed": true,
+        "numbers_checked": 13,
+        "bad_numbers": [],
+        "forbidden_hits": [],
+        "fallback_triggered": false
+      },
+      "answer_text": "밀키트는 2025년 생산액 2,682억 원, 국내판매액 2,887억 원, 생산량 31,244톤입니다. 3년 뒤 생산 확인율은 대상 3,992개 중 약 12%로, 95% 신뢰구간은 8.5~15.3%입니다. 3년 뒤 폐업 비중은 72.8%이며, 소비기한 중앙값은 10일입니다. 생산 확인은 판매 성과나 단종의 증거가 아닙니다."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "dabom-production-card-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "2026 식품 데이터 캡스톤디자인 경진대회 팀 다봄 - 생산 지속 카드 멀티모델 AI 에이전트",
+  "scripts": {
+    "start": "node server.mjs",
+    "eval:rules": "node eval/run_eval.mjs --mode=deterministic",
+    "eval:live": "node eval/run_eval.mjs --mode=live"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.110",
+    "@ai-sdk/openai": "^4.0.125",
+    "ai": "^7.0.183",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  }
+}
