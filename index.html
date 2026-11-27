@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>생산 지속 카드 · 식품 생산 이력 AI 조회 서비스</title>
+<meta name="description" content="식품안전나라 생산실적 전수 데이터(2016~2025년, 7,927,213행)로 간편식 15개 유형의 1·2·3·5년 뒤 생산 확인율을 조회하는 서비스">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Cpath d='M7 24V13M13 24V8M19 24v-8M25 24H5' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+ --bg:#f4f6fa;--panel:#ffffff;--panel2:#f7f8fc;--ink:#141b2d;--sub:#525c72;--faint:#7d879d;--line:#e2e7f0;
+ --accent:#3b5bdb;--accent-hover:#2f4bc7;--accent-ink:#ffffff;--tint:#edf2ff;--mint:#1fb596;--violet:#7c6cf2;
+ --up:#d9363e;--down:#2f6fed;--ok:#188656;--warn:#c2550f;
+ --s-prod:#3b5bdb;--s-zero:#b5bece;--s-same:#96aef0;--s-oth:#cad6f7;--s-abs:#e7ecf5;--a1:#d4ddf8;--a2:#8ea4ec;
+ --shadow:0 1px 2px rgba(20,27,45,.04),0 6px 20px rgba(20,27,45,.05);
+ --shadow-sm:0 1px 2px rgba(20,27,45,.05);
+ --f:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+ --fd:"Space Grotesk","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+ --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0d1220;--panel:#151c2e;--panel2:#1b2338;--ink:#edf1fa;--sub:#a3aec4;--faint:#7c88a1;--line:#263049;
+ --accent:#7b99ff;--accent-hover:#95aeff;--accent-ink:#0d1220;--tint:#1d2846;--mint:#4ad8b7;--violet:#a699fa;
+ --up:#f2747b;--down:#70a0ff;--ok:#56c78f;--warn:#f2985d;
+ --s-prod:#7b99ff;--s-zero:#5b6478;--s-same:#4a66a8;--s-oth:#334770;--s-abs:#232b40;--a1:#293657;--a2:#4d65a8;
+ --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.22);
+ --shadow-sm:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0d1220;--panel:#151c2e;--panel2:#1b2338;--ink:#edf1fa;--sub:#a3aec4;--faint:#7c88a1;--line:#263049;
+ --accent:#7b99ff;--accent-hover:#95aeff;--accent-ink:#0d1220;--tint:#1d2846;--mint:#4ad8b7;--violet:#a699fa;
+ --up:#f2747b;--down:#70a0ff;--ok:#56c78f;--warn:#f2985d;
+ --s-prod:#7b99ff;--s-zero:#5b6478;--s-same:#4a66a8;--s-oth:#334770;--s-abs:#232b40;--a1:#293657;--a2:#4d65a8;
+ --shadow:0 1px 2px rgba(0,0,0,.35),0 6px 20px rgba(0,0,0,.22);
+ --shadow-sm:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.62;margin:0;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance}
+p{margin:0}
+.sub{color:var(--sub);font-size:13.5px}
+.sm{font-size:12.5px}
+.faint{color:var(--faint)}
+.num{font-family:var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* 상단 바 */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15.5px;white-space:nowrap;letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 32%,transparent)}
+.mark svg{width:17px;height:17px}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;align-items:center}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--sub);font-weight:600;font-size:14px;padding:7px 11px;border-radius:10px;transition:background .15s,color .15s}
+.nav a:hover{color:var(--ink);background:var(--panel2)}
+.nav a[aria-current="page"]{color:var(--accent);background:var(--tint)}
+.nav a b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;margin-right:6px;background:color-mix(in srgb,var(--sub) 14%,transparent);color:var(--sub);transition:background .15s,color .15s}
+.nav a[aria-current="page"] b{background:var(--accent);color:var(--accent-ink)}
+.nsep{flex:0 0 1px;height:18px;margin:0 6px;background:var(--line)}
+.theme-btn{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--sub);display:grid;place-items:center;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.theme-btn svg{width:16px;height:16px}
+@media(max-width:760px){
+ .bar .wrap{flex-wrap:wrap;row-gap:2px;column-gap:10px;padding-top:8px;padding-bottom:4px}
+ .theme-btn{margin-left:auto}
+ .nav{order:3;flex-basis:100%;margin:2px -6px 2px}
+}
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.subnav::-webkit-scrollbar{display:none}
+.subnav:empty{display:none}
+.subnav a{white-space:nowrap;text-decoration:none;font-size:13px;font-weight:600;color:var(--sub);padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);transition:all .15s}
+.subnav a:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--ink)}
+.subnav a[aria-current="page"]{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+
+/* 버튼·배지 */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--sub);white-space:nowrap;background:var(--panel2)}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.pill.w{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--panel))}
+.pill.ai{color:#fff;border:0;background:linear-gradient(90deg,var(--mint),var(--violet))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;padding:9px 16px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,transform .12s}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn:active{transform:translateY(1px)}
+.btn.g{background:var(--panel);color:var(--accent);border-color:var(--line)}
+.btn.g:hover{border-color:var(--accent);background:var(--tint)}
+.btn.s{padding:6px 12px;font-size:13px;border-radius:9px}
+.btn.big{font-size:15.5px;padding:13px 22px;border-radius:13px}
+
+/* 질문 영역 (토스 원칙: 흰 바탕·큰 제목·핵심 행동 하나) */
+.hero{position:relative;background:var(--bg);color:var(--ink)}
+.hero .wrap{padding-block:48px 56px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.hero h1{font-family:var(--fd);font-weight:700;font-size:clamp(28px,4.5vw,42px);line-height:1.22;letter-spacing:-.025em}
+.hero p{color:var(--sub);max-width:62ch;font-size:16px;text-wrap:balance}
+.search{display:flex;align-items:center;gap:8px;width:min(680px,100%);background:var(--panel);border-radius:16px;padding:6px 6px 6px 16px;border:1.5px solid var(--line);box-shadow:0 8px 28px rgba(20,27,45,.07);margin-top:6px;transition:border-color .18s,box-shadow .18s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 14%,transparent),0 10px 30px rgba(20,27,45,.09)}
+.search svg{flex:none;width:20px;height:20px;color:var(--accent)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;color:var(--ink);padding:10px 0}
+.search input::placeholder{color:var(--faint)}
+.search button{border:0;border-radius:11px;padding:10px 20px;font-weight:700;background:var(--accent);color:var(--accent-ink);cursor:pointer;white-space:nowrap;transition:background .15s}
+.search button:hover{background:var(--accent-hover)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:740px}
+.chips button{font-size:13px;font-weight:500;padding:6px 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--shadow-sm);transition:all .15s}
+.chips button:hover{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+
+/* 본문·카드 */
+main{padding-block:0 56px}
+.lift{margin-top:-20px;position:relative;z-index:2}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:14px}
+@media(max-width:560px){.card{padding:16px}}
+.ch{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.ch h2{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.ch .src{font-size:12px;color:var(--faint)}
+.phead{display:flex;flex-direction:column;gap:6px;padding-top:26px}
+.phead.spread{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.phead h1{font-family:var(--fd);font-size:clamp(23px,3.3vw,31px);font-weight:700;letter-spacing:-.02em;margin:0}
+.phead p{margin:0;color:var(--sub);font-size:15px}
+.pick{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--sub)}
+.pick select{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.pick select:hover{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:920px){.grid3{grid-template-columns:1fr}}
+
+/* 답 카드 */
+.answer{border:1.5px solid color-mix(in srgb,var(--accent) 26%,var(--line))}
+.answer .q{font-weight:700;font-size:16.5px;letter-spacing:-.01em}
+.answer .txt{white-space:pre-wrap;font-size:15.5px;line-height:1.72}
+.figs{display:flex;flex-wrap:wrap;gap:10px}
+.fig{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:132px;flex:0 1 auto}
+.fig .k{font-size:12px;color:var(--sub);font-weight:500}
+.fig .v{font-size:21px;font-weight:700;line-height:1.25;margin:2px 0}
+.fig .n{font-size:11.5px;color:var(--faint)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--sub)}
+.build{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.build span{display:block;height:10px;border-radius:5px;background:var(--panel2);position:relative;overflow:hidden}
+.build span::after{content:"";position:absolute;inset:0;width:0;background:var(--tint);animation:draw 1.4s ease-in-out infinite}
+.build span:nth-child(2)::after{animation-delay:.2s}.build span:nth-child(3)::after{animation-delay:.4s}
+@keyframes draw{0%{width:0}60%{width:100%}100%{width:100%;opacity:0}}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+.answer.busy{position:relative}
+.answer.busy::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,var(--mint) 78%,var(--violet) 92%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 2.4s linear infinite}
+@keyframes beam{to{--ang:360deg}}
+mark.hl{color:inherit;font-weight:700;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--mint) 42%,transparent) 0) no-repeat 0 0/100% 100%;padding:0 2px;animation:hl .7s ease-out both}
+@keyframes hl{from{background-size:0 100%}to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){.build span::after,.answer.busy::after,mark.hl{animation:none}}
+
+/* 처음이세요 안내 띠 */
+.hint{display:flex;flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:14px 18px;border:1.5px dashed color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--tint) 55%,var(--panel));box-shadow:none;transition:background .15s,border-color .15s}
+.hint:hover{background:var(--tint);border-color:var(--accent)}
+.hint .hi{font-weight:700;color:var(--accent);white-space:nowrap}
+.hint .go{margin-left:auto;color:var(--accent);font-weight:700}
+
+/* KPI 카드 & KPI 띠 */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:920px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{gap:8px;padding:18px}
+.kpi .l{font-size:13px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:8px}
+.kpi .l i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-style:normal;flex:none}
+.kpi .l i svg{width:15px;height:15px}
+.kpi .v{font-size:29px;font-weight:700;line-height:1.15}
+.kpi .v small{font-size:15px;font-weight:600;color:var(--sub);margin-left:2px}
+.kpi .foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sub);margin-top:auto}
+.kpi .foot b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+button.kpi{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;transition:border-color .15s,box-shadow .15s,transform .12s}
+button.kpi[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+button.kpi:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.prog{position:relative;height:9px;border-radius:5px;background:var(--panel2);overflow:visible}
+.prog span{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--s-prod)}
+.prog em{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed var(--up)}
+
+.kstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0;border-radius:var(--r)}
+.kstrip .kc{padding:0 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kstrip .kc+.kc{border-left:1px solid var(--line)}
+.kc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.kc .v{font-family:var(--fd);font-size:27px;font-weight:700;line-height:1.2;white-space:nowrap}
+.kc .v small{font-size:14.5px;color:var(--sub);font-weight:600;margin-left:2px}
+.kc .lb{font-size:13px;color:var(--sub);font-weight:600;margin-top:2px}
+.kc .ib{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line))}
+.kc .ib svg{width:20px;height:20px}
+.kc .dl{font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dn{color:var(--down);font-weight:700}
+.upc{color:var(--up);font-weight:700}
+@media(max-width:920px){.kstrip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}.kstrip .kc:nth-child(3){border-left:0}}
+@media(max-width:560px){.kstrip{grid-template-columns:1fr}.kstrip .kc{border-left:0!important;padding:0 18px}.kstrip .kc+.kc{border-top:1px solid var(--line);padding-top:16px}}
+
+/* 사다리·상태 막대 */
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--sub)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.leg i.ln{width:2px;height:12px;border-radius:0;border-left:2px dashed var(--up)}
+.leg i.wk{width:14px;height:2px;border-radius:0;background:var(--ink);vertical-align:3px}
+.lad{display:flex;flex-direction:column;gap:2px}
+.grp{font-size:12px;font-weight:700;color:var(--faint);margin:10px 0 3px;letter-spacing:.02em}
+.row{text-decoration:none;display:grid;grid-template-columns:minmax(84px,140px) 1fr minmax(116px,156px);gap:10px;align-items:center;width:100%;color:inherit;background:none;border:0;padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left;transition:background .12s}
+.row:hover{background:var(--tint)}
+.row .nm{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .val{font-size:12.5px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .val b{color:var(--ink);font-size:14px;font-family:var(--fd)}
+.row .val .vs{color:var(--faint);font-weight:500;margin-left:2px}
+.dpill{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.trk{position:relative;height:18px;border-radius:5px;background:var(--panel2)}
+.trk span{position:absolute;top:0;bottom:0;left:0;border-radius:5px}
+.trk .b1{background:var(--a1)}.trk .b2{background:var(--a2)}.trk .b3{background:var(--s-prod)}
+.row.thin .b3{background:var(--s-zero)}
+.trk .ci{position:absolute;top:50%;height:2px;background:var(--ink);transform:translateY(-50%);opacity:.72}
+.trk .ci::before,.trk .ci::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--ink)}
+.trk .ci::before{left:0}.trk .ci::after{right:0}
+.trk .base{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--up)}
+.axis{display:grid;grid-template-columns:minmax(84px,140px) 1fr minmax(116px,156px);gap:10px;padding:0 8px}
+.axis div{position:relative;height:16px;font-size:11px;color:var(--faint)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.stk{display:flex;height:18px;border-radius:5px;overflow:hidden;gap:2px}
+.stk i{display:block;height:100%}
+@media(max-width:640px){
+ .row,.axis{grid-template-columns:1fr auto;row-gap:4px}
+ .row .trk,.row .stk{grid-column:1/-1;order:3}
+ .axis{grid-template-columns:1fr}
+ .axis div:first-child,.axis div:last-child{display:none}
+}
+
+/* 쉬운 그래프 (100개 중 몇 개) */
+.ezleg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 6px}
+.ezleg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ezleg i.bar{background:var(--s-prod)}.ezleg i.avg{width:0;height:12px;border-left:2px dashed var(--up);border-radius:0}
+.ez{display:flex;flex-direction:column;gap:5px}
+.ez .grp{font-size:12px;font-weight:700;color:var(--faint);margin-top:8px}
+.ez .ezr{display:grid;grid-template-columns:8.4em minmax(0,1fr) 16.5em;gap:12px;align-items:center;text-decoration:none;color:var(--ink);padding:5px 8px;border-radius:9px;transition:background .12s}
+a.ezr:hover{background:var(--tint)}
+.ez .nm{font-weight:600;font-size:14px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ez .thin-tag{font-weight:500;font-size:11px;color:var(--sub);background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:0 6px;line-height:1.55}
+.ez .eztr{position:relative;height:18px;background:color-mix(in srgb,var(--sub) 12%,transparent);border-radius:5px}
+.ez .eztr .ezf{position:absolute;inset:0 auto 0 0;background:var(--s-prod);border-radius:5px}
+.ez .ezr.thin .eztr .ezf{background:var(--s-zero)}
+.ez .eztr .ezav{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--up)}
+.ez .ezlb{font-size:13.5px;white-space:nowrap}
+.ez .ezlb b{font-size:15px;font-family:var(--fd)}
+.ez .ezlb .vs{display:inline;margin-left:8px;font-size:12px;color:var(--sub)}
+@media(max-width:600px){
+ .ez .ezr{grid-template-columns:1fr auto;row-gap:5px;padding:7px 6px}
+ .ez .eztr{grid-column:1/-1;order:3}
+ .ez .ezlb .vs{display:none}
+}
+
+/* 탭·표·차트 */
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:10px 14px;font-weight:600;font-size:14px;color:var(--sub);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{color:var(--sub);font-weight:600;font-size:12.5px;background:var(--panel2)}
+td.bad{color:var(--up);font-weight:700}
+td.good{color:var(--ok);font-weight:600}
+td.wrap{white-space:normal;text-align:left;min-width:180px}
+.chart svg text{font-family:var(--f);fill:var(--sub)}
+.chart svg .lab{fill:var(--ink);font-weight:700}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);max-width:100%}
+.sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;min-height:220px;font:12.5px/1.55 ui-monospace,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.chk{display:grid;grid-template-columns:auto 1fr auto;gap:9px 10px;align-items:center;font-size:14px}
+.chk .s{font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--fd)}
+.chk .d{width:10px;height:10px;border-radius:50%}
+.note{border-left:3px solid var(--accent);background:var(--tint);border-radius:0 12px 12px 0;padding:12px 14px;font-size:14px}
+.selnote{font-size:12.5px;color:var(--sub);margin:0 0 8px}
+
+/* 쉬운 설명·소개 */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 0}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}
+.step .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;margin-bottom:6px;font-family:var(--fd)}
+.step b{display:block;font-size:15px;margin-bottom:3px}
+.step p{margin:0;font-size:13.5px;color:var(--sub)}
+.ex,.card.plain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:560px){.ex,.card.plain{grid-template-columns:1fr}}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ex .say,.plain .say{font-size:16px;line-height:1.6}
+.ex .say strong,.plain .say strong{color:var(--accent)}
+.plain .warn{font-size:13px;color:var(--sub);margin:8px 0 0}
+.pict{display:grid;grid-template-columns:repeat(10,13px);gap:3px;width:fit-content}
+.pict i{width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--sub) 18%,transparent)}
+.pict i.on{background:var(--s-prod)}
+.pkey{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+.pkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tag{display:inline-block;align-self:flex-start;width:fit-content;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--tint);color:var(--accent);margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.two > div{border-radius:12px;padding:15px;border:1px solid var(--line);min-width:0}
+.two .ok{background:color-mix(in srgb,var(--ok) 9%,var(--panel))}
+.two .no{background:color-mix(in srgb,var(--up) 7%,var(--panel))}
+.two h3{margin:0 0 8px;font-size:15px}
+.two ul{margin:0;padding-left:18px}.two li{margin:4px 0}
+.persona{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.persona{grid-template-columns:1fr}}
+.persona > div{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel2);display:flex;flex-direction:column;min-width:0}
+.persona h3{margin:0 0 2px;font-size:16px}
+.persona .q{color:var(--sub);font-size:13.5px;margin:0 0 10px}
+.persona ol{margin:0 0 14px;padding-left:20px;flex:1}.persona li{margin:5px 0}
+.gloss td:first-child{font-weight:700;white-space:nowrap}
+.gloss th{text-align:left}
+.faq details{border-bottom:1px solid var(--line);border-top:0;padding:11px 0}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.faq p{margin:8px 0 0;color:var(--sub)}
+.idea .lead{font-size:17.5px;font-weight:700;line-height:1.55;margin:2px 0 6px}
+.flow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.flow4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow4{grid-template-columns:1fr}}
+.flow4 > div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);min-width:0}
+.flow4 .k{display:inline-block;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:2px 8px}
+.flow4 p{margin:8px 0 0;font-size:13.5px}
+.uflow{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.uflow{grid-template-columns:1fr}}
+.uflow li{position:relative;min-width:0}
+.uflow a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:14px;padding:14px;height:100%;background:var(--panel);transition:background .15s,border-color .15s}
+.uflow a:hover{background:var(--tint);border-color:var(--accent)}
+.uflow b{color:var(--accent);font-size:15.5px}
+.uflow span{font-size:13.5px;color:var(--sub)}
+@media(min-width:761px){.uflow li:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700;background:var(--panel);padding:0 2px;z-index:1}}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:13px}
+.pipe span{background:var(--tint);color:var(--ink);border-radius:8px;padding:6px 10px;font-weight:600}
+.pipe i{font-style:normal;color:var(--sub)}
+
+/* 진흥원 대조 요약 그리드 */
+.lkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.lkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.lkgrid{grid-template-columns:1fr}}
+.lkbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.lkbox .k{font-size:12px;color:var(--sub);font-weight:600}
+.lkbox .v{font-family:var(--fd);font-size:24px;font-weight:700;color:var(--accent);line-height:1.2}
+.lkbox .d{font-size:12px;color:var(--sub);line-height:1.45}
+
+/* 식품정보24 연계 시안 (L1·L2·L3) */
+.f24-shell{border:1.5px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
+.f24-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.f24-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.f24-brand span{font-weight:500;font-size:13px;color:var(--sub)}
+.f24-badge{font-size:12px;font-weight:700;color:var(--up);border:1.5px dashed color-mix(in srgb,var(--up) 65%,transparent);background:color-mix(in srgb,var(--up) 6%,var(--panel));padding:4px 10px;border-radius:8px}
+.f24-body{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.f24-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.f24-search select{flex:1;min-width:200px;font-weight:600;font-size:15px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel)}
+.f24-tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.f24-tabs span{padding:9px 2px;font-size:14px;font-weight:600;color:var(--faint);white-space:nowrap;position:relative}
+.f24-tabs span.on{color:var(--accent);border-bottom:2.5px solid var(--accent)}
+.f24-tabs .new-tag{display:inline-block;margin-left:4px;font-size:10px;font-weight:700;background:var(--accent);color:var(--accent-ink);padding:1px 5px;border-radius:4px;vertical-align:2px}
+.f24-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}
+@media(max-width:780px){.f24-grid{grid-template-columns:1fr}}
+.f24-panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
+.f24-panel h3{font-size:15.5px;font-weight:700}
+.f24-bar-row{display:grid;grid-template-columns:46px 1fr 118px;gap:10px;align-items:center;font-size:13.5px}
+.f24-bar-row .trk{height:14px}
+.f24-caveat{border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--panel));border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink)}
+.f24-mk{display:flex;flex-direction:column;gap:8px}
+.f24-mk div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.f24-mk div:last-child{border-bottom:0}
+.f24-mk b{font-family:var(--fd);font-size:15px}
+pre.json{margin:0;padding:14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font:12.5px/1.55 ui-monospace,Consolas,monospace;overflow-x:auto;max-height:320px}
+.l3-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.l3-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.l3-steps{grid-template-columns:1fr}}
+.l3-steps > div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2);display:flex;flex-direction:column;gap:4px}
+.l3-steps .num-b{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--accent)}
+.l3-steps b{font-size:14px}
+.l3-steps p{font-size:12.5px;color:var(--sub)}
+
+/* 하단 이동 & 푸터 */
+.nextbar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:24px 0 18px}
+.nextbar:empty{display:none}
+.nextbar .back{margin-right:auto}
+footer.site-foot{border-top:1px solid var(--line);padding:20px 0 36px;color:var(--faint);font-size:12.5px}
+footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px}
+
+/* 툴팁 */
+.tip{position:fixed;pointer-events:none;z-index:20;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,27,45,.18);font-size:12.5px;padding:10px 12px;border-radius:9px;max-width:280px;line-height:1.48;display:none}
+</style>
+</head>
+<body>
+<header class="bar gut">
+ <div class="wrap">
+  <a class="brand" href="#home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V9M10 20V5M16 20v-7M22 20H2"/></svg></span>생산 지속 카드</a>
+  <nav class="nav" id="nav" aria-label="화면">
+   <a href="#home" data-g="ask"><b>1</b>질문</a>
+   <a href="#type-mealkit" data-g="type"><b>2</b>음식별 결과</a>
+   <a href="#compare" data-g="cmp"><b>3</b>비교</a>
+   <a href="#export" data-g="take"><b>4</b>가져가기</a>
+   <span class="nsep" aria-hidden="true"></span>
+   <a href="#data" data-g="proof">근거</a>
+   <a href="#guide" data-g="about">소개</a>
+  </nav>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="화면 테마 전환" title="밝은/어두운 화면 전환"></button>
+ </div>
+ <div class="wrap"><nav class="subnav" id="subnav" aria-label="세부 화면"></nav></div>
+</header>
+
+<main>
+ <!-- 1. 질문 / 한눈에 보기 -->
+ <section id="v-home" data-view>
+  <div class="hero" data-sub="home">
+   <div class="wrap gut">
+    <h1>어떤 간편식이 궁금하세요?</h1>
+    <p>새로 나온 제품이 몇 년 뒤에도 공장에서 만들어지는지 "100개 중 몇 개"로 알려 드려요.</p>
+    <form class="search" id="askf" role="search">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+     <input id="q" autocomplete="off" placeholder="예: 밀키트는 3년 뒤에 얼마나 남나?" aria-label="질문">
+     <button id="go" type="submit">질문</button>
+    </form>
+    <div class="chips" id="chips"></div>
+   </div>
+  </div>
+  <div class="wrap gut lift stack">
+   <a data-sub="home" class="card hint" href="#guide"><span class="hi">처음이세요?</span><span>이 서비스가 무엇을 셌고, 숫자를 어떻게 읽는지 3분 설명 보기</span><span class="go">→</span></a>
+   <div data-sub="home" class="card answer" id="answer" aria-live="polite"></div>
+
+   <div class="phead" data-sub="overview">
+    <h1>음식별로 한눈에 보기</h1>
+    <p>새로 나온 제품 100개 중 3년 뒤에도 만든 개수예요. 음식을 누르면 자세히 볼 수 있어요.</p>
+   </div>
+   <div class="card" data-sub="overview">
+    <div class="ezleg"><span><i class="bar"></i>3년 뒤에도 만든 제품 수</span><span><i class="avg"></i>모든 식품 평균 <b id="basen"></b>개</span></div>
+    <div class="ez" id="ez"></div>
+    <p class="sub sm">막대가 길수록 새 제품이 오래 만들어진 음식입니다. 많다고 추천하는 뜻은 아닙니다. 음식 순서는 식품공전 분류 순서입니다.</p>
+   </div>
+  </div>
+ </section>
+
+ <!-- 소개 -->
+ <section id="v-guide" data-view hidden><div class="wrap gut stack">
+  <div class="phead" data-sub="guide"><h1>우리가 만든 것</h1><p>생산 지속 카드가 무엇이고 어떻게 만들었는지 알려 드려요.</p></div>
+  <div class="card idea" data-sub="guide">
+   <p class="lead">새로 나온 간편식 제품이 몇 년 뒤에도 공장에서 만들어지는지를, 음식 종류별로 "100개 중 몇 개"로 보여 주는 서비스입니다.</p>
+   <div class="flow4">
+    <div><span class="k">문제</span><p>간편식 시장은 커졌다 줄었다 하지만, 시장 합계만 봐서는 새 제품이 오래 가는지 알 수 없습니다. 통계 책자도 제품 하나하나를 세지 않습니다.</p></div>
+    <div><span class="k">방법</span><p>제품마다 붙는 신고 번호를 10년 치 생산 보고(7,927,213건)에서 이어 붙여, 처음 만든 해부터 1·2·3·5년 뒤에도 만든 기록이 있는지 셌습니다.</p></div>
+    <div><span class="k">결과물</span><p>간편식 15종의 결과 카드, 숫자로만 답하는 질문 도우미, 식품정보24에 '생산 이력' 탭을 붙이는 연계 시안, 다시 계산할 수 있는 코드와 검증 기록.</p></div>
+    <div><span class="k">쓰는 사람</span><p>신제품을 검토하는 식품 회사 담당자, 식품기업 제품개발을 돕는 기관 상담 담당자, 그리고 식품 시장을 공부하는 학생.</p></div>
+   </div>
+  </div>
+  <div class="card" data-sub="guide">
+   <span class="tag">이용 흐름</span>
+   <h2 style="font-size:17px">질문에서 자료까지 네 단계예요</h2>
+   <ol class="uflow">
+    <li><a href="#home"><b>1 질문</b><span>음식 이름이나 궁금한 점을 물어요</span></a></li>
+    <li><a href="#type-mealkit"><b>2 음식별 결과</b><span>100개 중 몇 개가 남았는지 봐요</span></a></li>
+    <li><a href="#compare-gimbap--sundae"><b>3 비교</b><span>고민 중인 다른 음식과 나란히 봐요</span></a></li>
+    <li><a href="#export"><b>4 가져가기</b><span>표를 복사해 회의·상담·과제에 써요</span></a></li>
+   </ol>
+   <p class="sub sm">숫자를 믿어도 되는지는 <a href="#data">근거</a>에서, 식품정보24 연계 시안은 <a href="#linkage">근거 › 식품정보24 연계</a>에서 바로 볼 수 있어요.</p>
+   <div class="pipe" aria-label="데이터 처리 순서"><span>식약처 생산 보고 7,927,213건</span><i>→</i><span>번호별 이력표</span><i>→</i><span>검증·진흥원 자료 대조</span><i>→</i><span>공개 집계표(숫자만)</span><i>→</i><span>생산 지속 카드·연계 API</span></div>
+  </div>
+  <div class="card" data-sub="guide">
+   <span class="tag">어떻게 셌나요</span>
+   <h2 style="font-size:17px">"새로 나온 음식 제품이 몇 년 뒤에도 공장에서 만들어지나?"</h2>
+   <div class="steps">
+    <div class="step"><span class="n">1</span><b>제품마다 번호가 있어요</b><p>회사는 새 제품을 만들기 전에 신고하고 번호를 받습니다(품목제조보고번호). 제품의 주민등록번호라고 생각하면 됩니다.</p></div>
+    <div class="step"><span class="n">2</span><b>해마다 만든 양을 보고해요</b><p>회사는 번호마다 1년 동안 만든 양을 식약처에 보고합니다. 2016~2025년 보고 7,927,213건을 모았습니다.</p></div>
+    <div class="step"><span class="n">3</span><b>번호를 이어 붙여 셌어요</b><p>처음 만든 해부터 1년·2년·3년 뒤에도 그 번호로 만든 기록이 있는지 확인해 비율로 냈습니다.</p></div>
+   </div>
+  </div>
+
+  <div class="phead" data-sub="read"><h1>숫자 읽는 법</h1><p>"11.8%"가 무슨 뜻인지, 어디까지 말해도 되는지 알려 드려요.</p></div>
+  <div class="card" data-sub="read">
+   <div class="ex" id="gex"></div>
+   <div class="two">
+    <div class="ok"><h3>이렇게 말해도 돼요</h3><ul id="gok"></ul></div>
+    <div class="no"><h3>이렇게 말하면 안 돼요</h3><ul><li>"밀키트 사업은 망한다" → 사업 전체의 성공을 잰 숫자가 아닙니다.</li><li>"이 제품은 안 팔렸다" → 판매량이 아니라 만든 양의 기록입니다.</li><li>"우리 제품도 3년 안에 단종된다" → 제품 하나의 앞날을 맞히는 숫자가 아닙니다.</li><li>"순대가 밀키트보다 좋은 품목이다" → 높다고 추천하는 뜻이 아닙니다.</li></ul></div>
+   </div>
+  </div>
+
+  <div class="phead" data-sub="use"><h1>이렇게 써요</h1><p>하는 일에 맞는 순서를 따라 해 보세요.</p></div>
+  <div class="card" data-sub="use">
+   <div class="persona">
+    <div><h3>식품 회사 신제품 담당</h3><p class="q">"밀키트를 새로 내도 될까?"</p><ol><li><b>음식별 결과</b>에서 3년 뒤 비율과 평균을 봅니다.</li><li><b>두 음식 비교</b>로 고민 중인 다른 음식과 나란히 봅니다.</li><li><b>표로 가져가기</b>로 회의 자료에 붙입니다.</li></ol><a class="btn s" href="#type-mealkit">밀키트 카드 열기</a></div>
+    <div><h3>창업·기업 상담 담당</h3><p class="q">"이 업체 품목은 시장에서 오래 가나?"</p><ol><li>상담하는 품목의 <b>음식별 결과</b>를 엽니다.</li><li><b>자세히 › 시장 흐름</b>에서 판매액 흐름과 함께 봅니다.</li><li>'이렇게 말해도 돼요' 문장으로 설명하고 표를 복사합니다.</li></ol><a class="btn s" href="#linkage">식품정보24 연계 시안 보기</a></div>
+    <div><h3>학생(보고서·과제)</h3><p class="q">"과제에 쓸 근거 숫자가 필요해"</p><ol><li>홈 <b>질문창</b>에 궁금한 것을 물어봅니다.</li><li>답에 붙은 숫자와 <b>대상 수</b>를 함께 적습니다.</li><li><b>근거 › 출처</b>에서 출처 문장을 가져갑니다.</li></ol><button class="btn s" type="button" data-ask-focus>질문하러 가기</button></div>
+   </div>
+  </div>
+
+  <div class="phead" data-sub="faq"><h1>용어와 자주 묻는 질문</h1><p>화면에 나오는 어려운 말을 쉬운 말로 바꿔 드려요.</p></div>
+  <div class="card" data-sub="faq">
+   <span class="tag">어려운 말 사전</span>
+   <div class="tw"><table class="gloss"><tr><th>화면에 나오는 말</th><th>쉬운 말</th></tr>
+    <tr><td>품목제조보고번호</td><td class="wrap">제품마다 받는 신고 번호. 이름이나 포장을 크게 바꾸면 새 번호를 받기도 합니다.</td></tr>
+    <tr><td>첫 생산 연도</td><td class="wrap">그 번호로 처음 만든 기록이 나온 해</td></tr>
+    <tr><td>3년 뒤 생산 확인율</td><td class="wrap">새로 나온 제품 100개 중, 처음 만든 해로부터 3년 뒤에도 만든 기록이 있는 개수</td></tr>
+    <tr><td>기준선(전체 식품)</td><td class="wrap">모든 식품을 같은 방법으로 센 평균. 비교할 때 쓰는 잣대</td></tr>
+    <tr><td>95% 구간</td><td class="wrap">오차 범위. 같은 업체의 제품 묶음을 고려해 2,000번 다시 뽑아 구한 구간</td></tr>
+    <tr><td>%p(퍼센트포인트)</td><td class="wrap">퍼센트끼리 뺀 차이. 11.8%와 36.7%의 차이는 24.9%p</td></tr>
+    <tr><td>연속 생산률</td><td class="wrap">한 해도 빠지지 않고 계속 만든 비율</td></tr>
+    <tr><td>누락 처리 상한</td><td class="wrap">기록이 비어 있는 해를 모두 "만들었다"고 쳐도 이보다 높을 수는 없는 최대값</td></tr>
+    <tr><td>품목 목록 반영 상한</td><td class="wrap">기록이 비어 있는 번호 중 진흥원 품목제조보고 목록에 남아 있는 번호만 생산으로 본 상한</td></tr>
+    <tr><td>대상 수</td><td class="wrap">계산에 들어간 제품 번호 개수. 많을수록 숫자가 덜 흔들립니다</td></tr>
+   </table></div>
+  </div>
+  <div class="card faq" data-sub="faq">
+   <span class="tag">자주 묻는 질문</span>
+   <details><summary>판매량을 센 건가요?</summary><p>아니요. 공장에서 만든 양(생산량)의 기록입니다. 많이 팔렸는지는 이 자료로 알 수 없습니다.</p></details>
+   <details><summary>기록이 끊긴 제품은 정말 그만 만든 건가요?</summary><p id="gfaq1">대부분 그만 만든 것으로 보입니다. 다만 이름을 바꿔 새 번호로 다시 낸 경우도 있어, 카드의 '민감도·누락' 탭에 범위를 함께 적었습니다.</p></details>
+   <details><summary>AI가 숫자를 지어내지 않나요?</summary><p>답에 나온 숫자를 단위별로 집계표와 하나씩 대조합니다. 하나라도 집계에 없으면 AI 답 대신 규칙으로 만든 근거 답을 보여 줍니다.</p></details>
+   <details><summary>회사 이름이나 제품 이름은 왜 안 나오나요?</summary><p>특정 회사를 평가하는 도구가 아니라서 모두 숫자로 묶어서만 보여 줍니다. 대상이 5개보다 적은 칸도 비웁니다.</p></details>
+   <details><summary>어디서 가져온 자료인가요?</summary><p>식품의약품안전처 식품안전나라 「식품·식품첨가물 생산실적 보고 현황」(2016~2025년)과 한국식품산업클러스터진흥원 제공 자료(2026-11-24)입니다. 자세한 출처와 검증은 <a href="#data">근거</a>에 있습니다.</p></details>
+  </div>
+ </div></section>
+
+ <!-- 2. 음식별 결과 (요약 / 자세히) -->
+ <section id="v-type" data-view hidden><div class="wrap gut stack">
+  <div class="phead spread">
+   <div><span class="sub sm" id="tgroup"></span><h1 id="tname"></h1></div>
+   <label class="pick"><span>음식 바꾸기</span><select id="tsel" aria-label="음식 고르기"></select></label>
+  </div>
+  <div class="card plain" id="tplain" data-sub="type"></div>
+  <div class="card" data-sub="type">
+   <div class="ch"><h2>시간이 지나면 100개 중 몇 개가 남나</h2><span class="src">빨간 점선 = 모든 식품 평균</span></div>
+   <div class="ez" id="tez"></div>
+   <p class="sub sm" id="teznote"></p>
+  </div>
+  <div class="stack" data-sub="detail">
+   <div class="kpis" id="tkpis"></div>
+   <div class="card"><div class="tabs" role="tablist" id="ttabs"></div><div id="tpanel" class="stack"></div></div>
+  </div>
+ </div></section>
+
+ <!-- 3. 비교 -->
+ <section id="v-compare" data-view hidden><div class="wrap gut stack">
+  <div class="phead"><h1>두 음식 비교</h1><p>같은 눈금에 놓고 1·2·3년 뒤 생산 확인율과 95% 구간을 나란히 봐요.</p></div>
+  <div class="card">
+   <div class="ch"><h2>두 유형 비교</h2><div class="sel"><label class="sub" for="ca">유형 A</label><select id="ca"></select><label class="sub" for="cb">유형 B</label><select id="cb"></select></div></div>
+   <p class="note" id="cmpnote"></p>
+   <div class="grid3"><div class="chart" id="cmpchart"></div><div class="tw"><table id="cmpt"></table></div></div>
+   <p class="sub sm">첫 생산 해는 정의상 100%입니다. 점 위아래 선은 업체 단위 재표집 95% 구간입니다.</p>
+  </div>
+ </div></section>
+
+ <!-- 근거 · 제품명 키워드 -->
+ <section id="v-keywords" data-view hidden><div class="wrap gut stack">
+  <div class="phead"><h1>제품명 키워드</h1><p>제품 이름에 붙은 말("저당", "고단백" 등)로 새 제품이 얼마나 늘었는지 봐요.</p></div>
+  <div class="card">
+   <div class="ch"><h2>제품명에 붙은 말로 보기</h2><span class="src">전체 식품 · 키워드 사전(예비)</span></div>
+   <p class="sub">첫 생산이 2017년 이후인 전체 식품 번호의 제품명을 키워드 사전으로 셌습니다. 제품명에 그 말이 없는 제품은 잡히지 않습니다. 3년 뒤 대상이 100개 미만이면 값을 싣지 않습니다.</p>
+   <div class="tw"><table id="kwt"></table></div>
+  </div>
+ </div></section>
+
+ <!-- 근거 · 검증 / 그래프 / 대조표 / 출처 / 식품정보24 연계 -->
+ <section id="v-data" data-view hidden><div class="wrap gut stack">
+  <div class="phead" data-sub="charts"><h1>자세한 그래프</h1><p>1·2·3년 뒤 값과 오차 범위, 기록이 끊긴 번호의 상태를 봐요.</p></div>
+  <div class="card kstrip" id="kpis" data-sub="charts"></div>
+  <div class="card" data-sub="charts">
+   <div class="ch"><h2>첫 생산 뒤 1·2·3년에 생산이 확인된 번호</h2><span class="src">행을 누르면 음식별 결과</span></div>
+   <div class="leg"><span><i style="background:var(--a1)"></i>1년 뒤</span><span><i style="background:var(--a2)"></i>2년 뒤</span><span><i style="background:var(--s-prod)"></i>3년 뒤</span><span><i class="wk"></i>3년 뒤 95% 구간</span><span><i class="ln"></i>전체 식품 3년 뒤</span></div>
+   <div class="lad" id="lad"></div><div class="axis" id="axis"></div>
+   <p class="sub sm">오른쪽 숫자는 3년 뒤 확인율 / 전체 식품 기준선이고, 색 칸은 그 차이(%p)입니다.</p>
+  </div>
+  <div class="card" data-sub="charts">
+   <div class="ch"><h2>3년 뒤 번호의 상태</h2><span class="src">생산이 확인되지 않은 번호가 어떤 기록으로 남았는지</span></div>
+   <div class="leg" id="stleg"></div><div class="lad" id="stk"></div>
+   <p class="sub sm">'번호만 없음'은 업체가 다른 제품은 보고했는데 이 번호의 행이 없는 경우입니다.</p>
+  </div>
+
+  <div class="phead" data-sub="data"><h1>숫자를 믿어도 될까요?</h1><p>계획서에 적은 검증 8가지와 진흥원 자료 대조, 화면 자동 점검 결과예요.</p></div>
+  <div class="card" data-sub="data">
+   <div class="ch"><h2>진흥원 제공 자료 대조 요약</h2><span class="src">품목제조보고 목록 106,963건 · 폐업정보 24,563곳 (2026-11-24)</span></div>
+   <div class="lkgrid" id="lkcards"></div>
+   <p class="sub sm">진흥원 데이터 추출 자료로 '행 없음'의 원인을 교차 점검한 결과입니다. 품목 목록은 2026년 11월 기준이며, 업체명·제품명 없이 집계치만 사용했습니다.</p>
+  </div>
+  <div class="card" data-sub="data"><div class="ch"><h2>검증 기록</h2><span class="src">과제 개발 계획서의 검증 8항목</span></div><div class="tw"><table id="vrec"></table></div></div>
+  <div class="card" data-sub="data"><div class="ch"><h2>화면 자동 점검 (V7)</h2><span class="src">페이지를 열 때마다 화면 값과 집계를 다시 대조</span></div><div class="chk" id="chk"></div></div>
+
+  <div class="phead" data-sub="tables"><h1>대조표</h1><p>통계 책자와 맞춰 본 표, 기존·신규 업체 비교 표예요.</p></div>
+  <div class="card" data-sub="tables"><div class="ch"><h2>주비교: 기존 업체 번호와 신규 업체 번호 (Q2)</h2><span class="src">업체 단위 재표집 2,000회 · Holm 보정</span></div><p class="sub">그 유형을 이미 생산하던 업체가 낸 번호와, 그 해 처음 그 유형을 생산한 업체의 번호를 15개 유형 합계로 비교했습니다.</p><div class="tw"><table id="q2t"></table></div><p class="sub sm" id="q2note"></p></div>
+  <div class="card" data-sub="tables"><div class="ch"><h2>통계 책자와 합계 대조 (V1)</h2><span class="src" id="v1sum"></span></div><p class="sub">번호별 생산량을 유형마다 더한 값과 식약처 「식품 등의 생산실적」 유형 합계(톤)입니다. 차이 1톤 이하를 일치로, 5% 이상을 원인 점검 대상으로 봅니다.</p><div class="tw"><table id="v1t"></table></div></div>
+
+  <div class="phead" data-sub="source"><h1>자료와 정의</h1><p>어디서 온 데이터인지, 숫자를 어떻게 정했는지 적었어요.</p></div>
+  <div class="card" data-sub="source">
+   <ul class="plain">
+    <li><b>자료</b>: 식품의약품안전처 식품안전나라 「식품·식품첨가물 생산실적 보고 현황」 7,927,213행(2016~2025년). 디지털 식품정보 플랫폼 연계 데이터. 공공누리 출처 표시.</li>
+    <li><b>단위</b>: 품목제조보고번호 하나. 재단장이나 생산처 변경으로 번호가 바뀌면 소비자가 아는 상품과 다를 수 있습니다.</li>
+    <li><b>첫 생산 연도</b>: 2016~2025년 안에서 그 번호의 생산량이 처음 0보다 컸던 해. 2017년 이후만 대상입니다.</li>
+    <li><b>번호의 유형</b>: 첫 생산 연도에 보고된 유형으로 고정하고, 뒤에 유형이 바뀌어도 같은 번호를 따라갑니다.</li>
+    <li><b>k년 뒤 생산 확인율</b>: 첫 생산 k년 뒤에 생산량이 0보다 큰 번호의 비율. k년 뒤가 2025년 이내인 번호만 분모에 넣습니다.</li>
+    <li><b>연속 생산률</b>: 첫 생산 해부터 k년 뒤까지 한 해도 빠지지 않고 생산된 비율.</li>
+    <li><b>누락 처리 상한</b>: 번호 행이 없는 해를 모두 생산으로 볼 때의 값. 진흥원 품목 목록에 남은 번호만 생산으로 본 '목록 반영 상한'을 함께 적습니다.</li>
+    <li><b>이상값</b>: 즉석조리식품(기타) 2021년에 한 번호의 생산량이 371만 톤으로 그 해 합계의 89%입니다. 물량 가중 값은 싣지 않습니다.</li>
+    <li><b>진흥원 제공 자료(2026-11-24)</b>: 품목제조보고 목록, 식품제조가공업 폐업정보로 번호와 업체를 대조했습니다(V4·V5). 매출통계는 해마다 들어 있는 유통 채널이 달라 쓰지 않았고, 기업정보는 연결 키가 없어 쓰지 않았습니다.</li>
+    <li><b>미완료·보류 항목</b>: 독립 재계산(V6), 전문가 검토(V8), 제품명 메뉴군 태깅 사람 평가(F1), 주비교 Q3(2016~2022년 판매액 표 미확보).</li>
+    <li><b>공개 범위</b>: 업체명과 제품명은 싣지 않습니다. 대상 5건 미만 칸은 비웁니다.</li>
+   </ul>
+   <h3 class="sub" style="font-size:13.5px">다음에 볼 자료</h3>
+   <ul class="plain">
+    <li><a href="https://www.foodpolis.kr/food24" target="_blank" rel="noopener">식품정보24 키워드 분석 · 판매정보</a>: 같은 품목의 최근 1년 판매 흐름</li>
+    <li><a href="https://www.foodpolis.kr/fbip" target="_blank" rel="noopener">푸드e음</a>: 제조사와 원료 찾기</li>
+   </ul>
+  </div>
+
+  <!-- 식품정보24 연계 시안 (L1·L2·L3) -->
+  <div class="phead" data-sub="linkage"><h1>식품정보24 연계 방안 (L1·L2·L3)</h1><p>디지털식품정보플랫폼에 바로 붙일 수 있는 화면 개선안 시안, 챗봇 응답 규격, 기업 상담 절차서예요.</p></div>
+  <div class="card" data-sub="linkage">
+   <div class="ch"><h2>L1. 키워드 분석 › 판매정보에 '생산 이력' 탭 신설 (인터랙티브 시안)</h2><span class="src">검색어가 간편식 15개 유형에 대응할 때만 탭 표시</span></div>
+   <div class="f24-shell">
+    <div class="f24-top">
+     <div class="f24-brand">식품정보24 <span>키워드 분석 › 판매정보</span></div>
+     <span class="f24-badge">화면 개선안 시안 · 실제 화면 아님</span>
+    </div>
+    <div class="f24-body">
+     <div class="f24-search">
+      <label class="sub" for="f24sel" style="font-weight:600">검색어 시뮬레이션</label>
+      <select id="f24sel" aria-label="식품정보24 시안 품목 선택"></select>
+      <span class="sub sm" id="f24map"></span>
+     </div>
+     <div class="f24-tabs" aria-hidden="true">
+      <span>판매 추이</span><span>채널</span><span>지역</span><span class="on">생산 이력<em class="new-tag">신설</em></span>
+     </div>
+     <div class="f24-grid" id="f24grid"></div>
+     <p class="sub sm">출처: 식품안전나라 「식품·식품첨가물 생산실적 보고 현황」 2016~2025년(집계 2026-11-24) · 시장 흐름은 식약처 「식품 등의 생산실적」. 로고·상표를 쓰지 않은 구조 시안입니다.</p>
+    </div>
+   </div>
+  </div>
+  <div class="card" data-sub="linkage">
+   <div class="ch"><h2>L2. 플랫폼 챗봇 응답 규격 라이브 테스트 (<code style="font-size:13px">respond(q)</code>)</h2><span class="src">웹 화면과 플랫폼 챗봇이 같은 JSON 규격 사용</span></div>
+   <p class="sub">질문을 고르거나 입력하면 챗봇이 호출하는 표준 JSON 응답(<code>status</code>, <code>intent</code>, <code>figures</code>, <code>caveats</code>, <code>source</code>, <code>card_url</code>)을 실시간으로 확인할 수 있습니다.</p>
+   <div class="sel">
+    <button type="button" class="btn g s" data-l2q="밀키트는 3년 뒤에 얼마나 남나?">예시 1: 단일 유형</button>
+    <button type="button" class="btn g s" data-l2q="김밥과 순대는 어떻게 다른가?">예시 2: 두 유형 비교</button>
+    <button type="button" class="btn g s" data-l2q="밀키트 매출은 얼마야?">예시 3: 범위 밖 질문 병행</button>
+    <button type="button" class="btn g s" data-l2q="뭐 만들면 성공할까?">예시 4: 거절(추천·예측)</button>
+   </div>
+   <pre class="json" id="l2out"></pre>
+  </div>
+  <div class="card" data-sub="linkage">
+   <div class="ch"><h2>L3. 기업 기술지원 활용 절차서 (5단계)</h2><span class="src">대상: 상품화·제품화 기술지원 상담 담당자, 분석 공급기업</span></div>
+   <div class="l3-steps">
+    <div><span class="num-b">STEP 1</span><b>유형 선택</b><p>검토 제품을 간편식 15개 유형 중 하나에 맞춥니다.</p></div>
+    <div><span class="num-b">STEP 2</span><b>시장 흐름 확인</b><p>통계 책자의 생산액·국내판매액 3년 흐름을 봅니다.</p></div>
+    <div><span class="num-b">STEP 3</span><b>생산 이력 조회</b><p>1·2·3년 뒤 확인율, 대상 수, 95% 구간, 전체 평균을 봅니다.</p></div>
+    <div><span class="num-b">STEP 4</span><b>누락·폐업 검토</b><p>번호 교체 후보와 진흥원 품목 목록 반영 상한(밀키트 11.8~36.7%)을 함께 설명합니다.</p></div>
+    <div><span class="num-b">STEP 5</span><b>상담용 표 출력</b><p>'가져가기'에서 출처·한계 문구가 붙은 표와 요약을 복사해 상담 기록에 붙입니다.</p></div>
+   </div>
+   <p class="sub sm">이 절차는 기업의 실제 상담 현장 적용으로 검증하지 않았으며, 운영 부서 검토 후 반영을 전제로 합니다.</p>
+  </div>
+ </div></section>
+
+ <!-- 4. 가져가기 -->
+ <section id="v-export" data-view hidden><div class="wrap gut stack">
+  <div class="phead"><h1>표로 가져가기</h1><p>버튼 하나로 표나 상담용 요약을 복사해 스프레드시트·보고서에 붙여 넣어요.</p></div>
+  <div class="card">
+   <div class="ch"><h2>회의·상담용 한 문단 요약 복사</h2><span class="src">선택한 음식의 핵심 수치 + 출처 + 한계 문구 자동 생성</span></div>
+   <div class="sel">
+    <label class="sub" for="exsel">음식 선택</label>
+    <select id="exsel"></select>
+    <button class="btn" id="cpSum" type="button">요약 문장 복사</button>
+    <span class="sub" id="cpSumMsg" role="status"></span>
+   </div>
+   <textarea id="sumTxt" readonly style="min-height:116px" aria-label="상담용 요약 문장"></textarea>
+  </div>
+  <div class="card">
+   <div class="ch"><h2>전체 15개 유형 집계표 (CSV)</h2><span class="src">화면과 같은 집계에서 생성 · 대상 5 미만 칸 비움</span></div>
+   <p class="sub">복사해서 엑셀이나 스프레드시트에 붙여 넣으면 됩니다. 마지막 줄에 출처와 해석 주의 문구가 붙습니다.</p>
+   <div class="acts"><button class="btn" id="cp" type="button">표 복사 (CSV)</button><span class="sub" id="cpm" role="status"></span></div>
+   <textarea id="csv" readonly aria-label="집계표 CSV"></textarea>
+  </div>
+ </div></section>
+
+ <div class="wrap gut"><div class="nextbar" id="nextbar"></div></div>
+</main>
+
+<footer class="site-foot gut">
+ <div class="wrap">
+  <span>팀 다봄 · 2026 식품 데이터 캡스톤디자인 경진대회 (플랫폼 활용형) · 집계 2026-11-24</span>
+  <span>출처: 식품안전나라 I0300(2016~2025) · 식약처 통계 · 한국식품산업클러스터진흥원 · 생산 확인은 판매 성과나 단종의 증거가 아닙니다.</span>
+ </div>
+</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const AGG={"meta":{"build":"2026-11-24","source":"식품안전나라 식품·식품첨가물 생산실적 보고 현황(I0300)","source_rows":7927213,"years":[2016,2025],"cohorts":[2017,2024],"definition":"first-production-year type fixed","bootstrap":2000,"seed":20261123,"min_cell":5,"keywords":{"저당·무당·제로":"저당|무당|제로|무설탕|슈가\\s?프리|zero","고단백·프로틴":"고단백|프로틴|protein","비건·식물성":"비건|vegan|식물성|대체육|플랜트\\s?기반","저칼로리·라이트":"저칼로리|칼로리|곤약|(?<!하이)라이트|light","저염·저나트륨":"저염|나트륨","글루텐프리":"글루텐","마라":"마라","로제":"로제","그릭":"그릭","탕후루":"탕후루","두바이":"두바이"},"relink":{"sim":0.5,"rule":"같은 업체·같은 유형, f < 새 번호의 첫 생산 연도 <= f+k, 새 번호가 f+k년 생산, 이름 글자쌍 자카드 >= SIM"},"k5":"2017~2020년 첫 생산 번호의 5년 뒤"},"types":[{"t":"즉석섭취식품(도시락)","g":"즉석섭취식품","nos":18440,"k":{"k1":{"n":16098,"firms":314,"prod":43.4,"zero":21.5,"same":28.4,"oth":0.5,"abs":6.1,"cont":43.4,"lo":37.1,"hi":50.0,"upper":78.4},"k2":{"n":14783,"firms":296,"prod":22.7,"zero":14.9,"same":41.8,"oth":5.5,"abs":15.1,"cont":21.6,"lo":16.6,"hi":29.4,"upper":85.1},"k3":{"n":13685,"firms":281,"prod":14.4,"zero":14.0,"same":42.4,"oth":5.8,"abs":23.5,"cont":12.6,"lo":9.2,"hi":21.0,"upper":86.1},"k5":{"n":10426,"firms":249,"prod":8.0,"zero":9.8,"same":43.0,"oth":6.4,"abs":32.9,"cont":6.2,"lo":3.7,"hi":14.6,"upper":90.3}},"k18":{"k1":{"n":12867,"firms":252,"prod":41.7,"zero":21.5,"same":30.6,"oth":0.5,"abs":5.8,"cont":41.7,"upper":78.6},"k2":{"n":11552,"firms":233,"prod":21.7,"zero":17.1,"same":43.8,"oth":5.0,"abs":12.5,"cont":20.7,"upper":83.0},"k3":{"n":10454,"firms":217,"prod":14.4,"zero":16.9,"same":46.7,"oth":5.4,"abs":16.6,"cont":13.0,"upper":83.1}},"relink":{"k1":{"linked":3.8,"adj":47.2},"k2":{"linked":4.9,"adj":27.6},"k3":{"linked":5.1,"adj":19.5}},"bf":{"2017":[3231,50.3,26.3,14.4],"2018":[2368,40.5,19.4,13.5],"2019":[2622,40.7,24.3,12.7],"2020":[2205,37.2,15.7,11.7],"2021":[1676,39.7,22.6,17.1],"2022":[1583,39.3,22.6,19.4],"2023":[1098,55.0,29.6,null],"2024":[1315,47.8,null,null],"2025":[2342,null,null,null]},"bq":[[32.5,15.3,10.2],[44.3,26.1,15.2],[53.1,31.6,19.1],[44.7,19.2,14.1]],"qc":[380.0,1680.0,9682.5],"ns":[[2018,4969,47.7],[2019,5160,50.8],[2020,4815,45.8],[2021,4063,41.3],[2022,3616,43.8],[2023,3149,34.9],[2024,3488,37.7],[2025,4517,51.8]],"fl":[[187,169,155],[69.5,55.0,41.9]],"q2":{"k1":{"inc":[14179,43.7],"new":[1919,41.5]},"k2":{"inc":[12964,22.6],"new":[1819,23.5]},"k3":{"inc":[11899,14.9],"new":[1786,11.1]}},"mk":[[2023,9649,5114,114149],[2024,11576,5690,128636],[2025,12268,5695,127468]],"v1":[[2023,117552,114149,3.0],[2024,128629,128636,-0.0],[2025,127468,127468,0.0]]},{"t":"즉석섭취식품(김밥)","g":"즉석섭취식품","nos":5256,"k":{"k1":{"n":4190,"firms":69,"prod":51.6,"zero":11.9,"same":34.1,"oth":0.3,"abs":2.1,"cont":51.6,"lo":48.2,"hi":54.9,"upper":88.1},"k2":{"n":3472,"firms":65,"prod":20.7,"zero":10.6,"same":63.6,"oth":0.5,"abs":4.6,"cont":20.2,"lo":16.0,"hi":26.4,"upper":89.4},"k3":{"n":2904,"firms":62,"prod":13.6,"zero":7.7,"same":71.8,"oth":1.3,"abs":5.6,"cont":13.3,"lo":8.8,"hi":19.2,"upper":92.3},"k5":{"n":1906,"firms":55,"prod":8.0,"zero":4.2,"same":79.3,"oth":0.6,"abs":7.8,"cont":7.6,"lo":3.6,"hi":14.1,"upper":95.7}},"k18":{"k1":{"n":4190,"firms":69,"prod":51.6,"zero":11.9,"same":34.1,"oth":0.3,"abs":2.1,"cont":51.6,"upper":88.1},"k2":{"n":3472,"firms":65,"prod":20.7,"zero":10.6,"same":63.6,"oth":0.5,"abs":4.6,"cont":20.2,"upper":89.4},"k3":{"n":2904,"firms":62,"prod":13.6,"zero":7.7,"same":71.8,"oth":1.3,"abs":5.6,"cont":13.3,"upper":92.3}},"relink":{"k1":{"linked":2.4,"adj":54.0},"k2":{"linked":5.6,"adj":26.3},"k3":{"linked":6.7,"adj":20.4}},"bf":{"2018":[531,53.9,23.0,17.5],"2019":[648,50.5,21.8,12.5],"2020":[727,44.6,17.6,12.1],"2021":[538,53.5,24.3,16.7],"2022":[460,46.1,17.6,9.6],"2023":[568,53.3,20.6,null],"2024":[718,58.6,null,null],"2025":[1066,null,null,null]},"bq":[[53.2,24.3,17.1],[43.7,15.0,10.7],[49.1,19.0,12.5],[59.5,24.5,14.0]],"qc":[5240.7,19467.0,62583.7],"ns":[[2018,1138,46.7],[2019,1310,49.5],[2020,1434,50.7],[2021,1288,41.8],[2022,1129,40.7],[2023,1219,46.6],[2024,1420,50.6],[2025,1879,56.7]],"fl":[[99,95,92],[86.9,60.0,50.0]],"q2":{"k1":{"inc":[3351,51.5],"new":[839,51.7]},"k2":{"inc":[2695,20.5],"new":[777,21.6]},"k3":{"inc":[2130,13.3],"new":[774,14.6]}},"mk":[[2023,3400,3977,103953],[2024,4046,8904,198703],[2025,4510,4745,138027]],"v1":[[2023,109235,103953,5.1],[2024,198703,198703,0.0],[2025,138027,138027,0.0]]},{"t":"즉석섭취식품(햄버거)","g":"즉석섭취식품","nos":1968,"k":{"k1":{"n":1626,"firms":51,"prod":46.2,"zero":13.8,"same":37.0,"oth":1.2,"abs":1.8,"cont":46.2,"lo":43.9,"hi":48.9,"upper":86.2},"k2":{"n":1312,"firms":49,"prod":12.9,"zero":12.0,"same":65.2,"oth":5.0,"abs":4.9,"cont":12.8,"lo":9.6,"hi":17.0,"upper":88.0},"k3":{"n":1042,"firms":48,"prod":8.3,"zero":7.9,"same":69.0,"oth":5.9,"abs":8.9,"cont":8.0,"lo":5.7,"hi":11.5,"upper":92.1},"k5":{"n":641,"firms":45,"prod":4.7,"zero":4.5,"same":71.1,"oth":4.4,"abs":15.3,"cont":4.2,"lo":1.4,"hi":8.4,"upper":95.5}},"k18":{"k1":{"n":1626,"firms":51,"prod":46.2,"zero":13.8,"same":37.0,"oth":1.2,"abs":1.8,"cont":46.2,"upper":86.2},"k2":{"n":1312,"firms":49,"prod":12.9,"zero":12.0,"same":65.2,"oth":5.0,"abs":4.9,"cont":12.8,"upper":88.0},"k3":{"n":1042,"firms":48,"prod":8.3,"zero":7.9,"same":69.0,"oth":5.9,"abs":8.9,"cont":8.0,"upper":92.1}},"relink":{"k1":{"linked":1.8,"adj":48.1},"k2":{"linked":5.3,"adj":18.1},"k3":{"linked":5.2,"adj":13.5}},"bf":{"2018":[148,59.5,16.9,6.1],"2019":[262,51.1,24.4,15.6],"2020":[231,49.8,9.1,4.3],"2021":[191,47.6,11.5,8.4],"2022":[210,37.6,11.9,5.2],"2023":[270,34.1,4.4,null],"2024":[314,48.7,null,null],"2025":[342,null,null,null]},"bq":[[43.6,14.0,8.7],[37.8,8.8,6.0],[48.3,11.5,7.9],[54.3,16.3,10.0]],"qc":[4460.0,12130.8,32930.5],"ns":[[2018,408,36.3],[2019,488,53.7],[2020,427,54.1],[2021,399,47.9],[2022,379,55.4],[2023,425,63.5],[2024,490,64.1],[2025,567,60.3]],"fl":[[65,63,62],[81.5,65.1,54.8]],"q2":{"k1":{"inc":[1338,43.3],"new":[288,60.1]},"k2":{"inc":[1063,10.8],"new":[249,21.7]},"k3":{"inc":[806,7.4],"new":[236,11.4]}},"mk":[[2023,712,893,12872],[2024,889,1402,20796],[2025,907,1003,14949]],"v1":[[2023,14545,12872,13.0],[2024,20796,20796,0.0],[2025,14949,14949,0.0]]},{"t":"즉석섭취식품(선식)","g":"즉석섭취식품","nos":399,"k":{"k1":{"n":373,"firms":52,"prod":66.5,"zero":24.1,"same":7.8,"oth":1.1,"abs":0.5,"cont":66.5,"lo":54.7,"hi":77.5,"upper":75.9},"k2":{"n":339,"firms":51,"prod":51.6,"zero":29.5,"same":10.0,"oth":5.3,"abs":3.5,"cont":50.1,"lo":36.3,"hi":66.0,"upper":70.4},"k3":{"n":308,"firms":50,"prod":38.3,"zero":29.9,"same":13.6,"oth":13.0,"abs":5.2,"cont":37.0,"lo":22.1,"hi":54.0,"upper":70.1},"k5":{"n":204,"firms":39,"prod":20.1,"zero":17.6,"same":22.1,"oth":29.4,"abs":10.8,"cont":20.1,"lo":2.4,"hi":39.3,"upper":82.4}},"k18":{"k1":{"n":373,"firms":52,"prod":66.5,"zero":24.1,"same":7.8,"oth":1.1,"abs":0.5,"cont":66.5,"upper":75.9},"k2":{"n":339,"firms":51,"prod":51.6,"zero":29.5,"same":10.0,"oth":5.3,"abs":3.5,"cont":50.1,"upper":70.4},"k3":{"n":308,"firms":50,"prod":38.3,"zero":29.9,"same":13.6,"oth":13.0,"abs":5.2,"cont":37.0,"upper":70.1}},"relink":{"k1":{"linked":0.0,"adj":66.5},"k2":{"linked":0.0,"adj":51.6},"k3":{"linked":0.0,"adj":38.3}},"bf":{"2018":[72,65.3,48.6,31.9],"2019":[74,59.5,52.7,35.1],"2020":[58,67.2,50.0,32.8],"2021":[35,57.1,45.7,34.3],"2022":[69,79.7,60.9,55.1],"2023":[31,54.8,45.2,null],"2024":[34,76.5,null,null],"2025":[26,null,null,null]},"bq":[[54.0,35.1,18.7],[58.1,50.6,32.0],[78.9,65.8,57.1],[76.7,59.0,51.4]],"qc":[266.5,908.0,2974.8],"ns":[[2018,257,28.0],[2019,257,28.8],[2020,241,24.1],[2021,210,16.7],[2022,228,30.3],[2023,211,14.7],[2024,199,17.1],[2025,241,10.8]],"fl":[[71,70,69],[78.9,57.1,42.0]],"q2":{"k1":{"inc":[222,64.0],"new":[151,70.2]},"k2":{"inc":[199,47.7],"new":[140,57.1]},"k3":{"inc":[169,33.7],"new":[139,43.9]}},"mk":[[2023,113,140,1688],[2024,99,124,1498],[2025,140,162,1859]],"v1":[[2023,1688,1688,0.0],[2024,1498,1498,0.0],[2025,1859,1859,0.0]]},{"t":"즉석섭취식품(기타)","g":"즉석섭취식품","nos":23523,"k":{"k1":{"n":21099,"firms":551,"prod":51.7,"zero":19.8,"same":21.8,"oth":1.8,"abs":4.9,"cont":51.7,"lo":48.7,"hi":55.3,"upper":80.2},"k2":{"n":18866,"firms":513,"prod":22.9,"zero":19.5,"same":42.9,"oth":4.0,"abs":10.6,"cont":21.9,"lo":19.6,"hi":26.8,"upper":80.4},"k3":{"n":16457,"firms":489,"prod":14.4,"zero":16.7,"same":46.2,"oth":6.6,"abs":16.2,"cont":13.5,"lo":11.6,"hi":18.0,"upper":83.4},"k5":{"n":12138,"firms":425,"prod":6.7,"zero":5.2,"same":52.8,"oth":7.8,"abs":27.5,"cont":5.7,"lo":5.0,"hi":8.7,"upper":94.8}},"k18":{"k1":{"n":17715,"firms":456,"prod":51.1,"zero":20.5,"same":22.0,"oth":1.4,"abs":5.0,"cont":51.1,"upper":79.5},"k2":{"n":15482,"firms":417,"prod":22.1,"zero":20.3,"same":44.0,"oth":3.8,"abs":9.8,"cont":21.2,"upper":79.7},"k3":{"n":13073,"firms":391,"prod":13.1,"zero":17.8,"same":49.0,"oth":6.7,"abs":13.3,"cont":12.5,"upper":82.1}},"relink":{"k1":{"linked":1.4,"adj":53.1},"k2":{"linked":4.3,"adj":27.2},"k3":{"linked":4.1,"adj":18.5}},"bf":{"2017":[3384,54.8,26.6,19.3],"2018":[2537,51.3,18.0,10.8],"2019":[2517,48.8,21.7,13.1],"2020":[3700,39.9,18.0,10.9],"2021":[2119,56.3,23.6,15.1],"2022":[2200,52.3,29.5,17.5],"2023":[2409,61.4,25.3,null],"2024":[2233,54.8,null,null],"2025":[2424,null,null,null]},"bq":[[44.7,22.8,14.3],[54.9,22.6,14.1],[49.9,20.8,12.9],[57.9,25.5,16.0]],"qc":[400.0,2619.0,13661.0],"ns":[[2018,5241,48.4],[2019,5250,47.9],[2020,6325,58.5],[2021,5048,42.0],[2022,5025,43.8],[2023,5224,46.1],[2024,5639,39.6],[2025,5497,44.1]],"fl":[[439,402,379],[63.1,41.8,30.1]],"q2":{"k1":{"inc":[15500,52.5],"new":[5599,49.6]},"k2":{"inc":[13622,23.3],"new":[5244,21.9]},"k3":{"inc":[11585,13.8],"new":[4872,15.8]}},"mk":[[2023,8118,9063,219803],[2024,8794,11704,271438],[2025,8766,9330,212484]],"v1":[[2023,219825,219803,0.0],[2024,271438,271438,0.0],[2025,212484,212484,0.0]]},{"t":"신선편의식품(샐러드)","g":"신선편의식품","nos":1807,"k":{"k1":{"n":1525,"firms":152,"prod":58.2,"zero":24.4,"same":4.6,"oth":4.2,"abs":8.6,"cont":58.2,"lo":50.2,"hi":65.1,"upper":75.6},"k2":{"n":1260,"firms":137,"prod":35.1,"zero":28.0,"same":13.3,"oth":9.0,"abs":14.7,"cont":33.3,"lo":27.0,"hi":41.8,"upper":72.1},"k3":{"n":1055,"firms":124,"prod":24.8,"zero":28.6,"same":17.6,"oth":8.9,"abs":20.0,"cont":23.9,"lo":17.2,"hi":32.1,"upper":71.3},"k5":{"n":481,"firms":60,"prod":10.8,"zero":19.5,"same":18.9,"oth":15.6,"abs":35.1,"cont":9.4,"lo":4.4,"hi":19.0,"upper":80.4}},"k18":{"k1":{"n":1525,"firms":152,"prod":58.2,"zero":24.4,"same":4.6,"oth":4.2,"abs":8.6,"cont":58.2,"upper":75.6},"k2":{"n":1260,"firms":137,"prod":35.1,"zero":28.0,"same":13.3,"oth":9.0,"abs":14.7,"cont":33.3,"upper":72.1},"k3":{"n":1055,"firms":124,"prod":24.8,"zero":28.6,"same":17.6,"oth":8.9,"abs":20.0,"cont":23.9,"upper":71.3}},"relink":{"k1":{"linked":0.7,"adj":58.9},"k2":{"linked":1.0,"adj":36.0},"k3":{"linked":1.1,"adj":26.0}},"bf":{"2018":[128,48.4,26.6,11.7],"2019":[164,48.8,21.3,17.1],"2020":[189,53.4,46.0,31.2],"2021":[300,61.0,35.3,25.3],"2022":[274,57.7,38.7,30.7],"2023":[205,59.0,36.1,null],"2024":[265,69.1,null,null],"2025":[282,null,null,null]},"bq":[[49.1,24.2,12.7],[54.7,32.6,23.8],[59.5,36.7,25.8],[69.5,47.8,37.9]],"qc":[109.9,835.2,3821.5],"ns":[[2018,301,42.5],[2019,301,54.5],[2020,350,54.0],[2021,481,62.4],[2022,633,43.3],[2023,600,34.2],[2024,654,40.5],[2025,747,37.8]],"fl":[[166,151,138],[60.2,41.1,35.5]],"q2":{"k1":{"inc":[726,63.6],"new":[799,53.3]},"k2":{"inc":[570,42.6],"new":[690,28.8]},"k3":{"inc":[412,31.3],"new":[643,20.7]}},"mk":[[2023,893,904,13942],[2024,956,995,15714],[2025,1004,1123,18592]],"v1":[[2023,13942,13942,0.0],[2024,15714,15714,0.0],[2025,18592,18592,0.0]]},{"t":"신선편의식품(절단과일)","g":"신선편의식품","nos":2140,"k":{"k1":{"n":1789,"firms":99,"prod":60.0,"zero":27.6,"same":7.8,"oth":0.7,"abs":3.8,"cont":60.0,"lo":53.2,"hi":66.1,"upper":72.3},"k2":{"n":1444,"firms":91,"prod":42.4,"zero":32.9,"same":16.8,"oth":2.6,"abs":5.3,"cont":38.3,"lo":34.5,"hi":49.7,"upper":67.1},"k3":{"n":1175,"firms":81,"prod":34.6,"zero":35.7,"same":20.5,"oth":3.8,"abs":5.4,"cont":26.9,"lo":25.6,"hi":41.9,"upper":64.3},"k5":{"n":732,"firms":63,"prod":29.6,"zero":29.8,"same":24.7,"oth":5.1,"abs":10.8,"cont":20.2,"lo":21.8,"hi":38.3,"upper":70.2}},"k18":{"k1":{"n":1789,"firms":99,"prod":60.0,"zero":27.6,"same":7.8,"oth":0.7,"abs":3.8,"cont":60.0,"upper":72.3},"k2":{"n":1444,"firms":91,"prod":42.4,"zero":32.9,"same":16.8,"oth":2.6,"abs":5.3,"cont":38.3,"upper":67.1},"k3":{"n":1175,"firms":81,"prod":34.6,"zero":35.7,"same":20.5,"oth":3.8,"abs":5.4,"cont":26.9,"upper":64.3}},"relink":{"k1":{"linked":1.5,"adj":61.5},"k2":{"linked":1.7,"adj":44.1},"k3":{"linked":2.2,"adj":36.8}},"bf":{"2018":[258,62.4,48.4,33.3],"2019":[218,72.5,54.6,50.5],"2020":[256,57.4,40.6,31.2],"2021":[257,46.7,26.5,21.0],"2022":[186,57.5,42.5,40.9],"2023":[269,56.1,43.5,null],"2024":[345,66.7,null,null],"2025":[351,null,null,null]},"bq":[[48.1,30.0,28.4],[61.5,45.5,34.1],[62.5,40.7,30.9],[67.6,51.9,43.4]],"qc":[139.5,763.5,4003.5],"ns":[[2018,658,39.2],[2019,705,30.9],[2020,822,31.1],[2021,833,30.9],[2022,814,22.9],[2023,839,32.1],[2024,1005,34.3],[2025,1178,29.8]],"fl":[[109,100,90],[74.3,60.0,54.4]],"q2":{"k1":{"inc":[1229,58.2],"new":[560,64.1]},"k2":{"inc":[958,39.5],"new":[486,48.1]},"k3":{"inc":[742,34.1],"new":[433,35.3]}},"mk":[[2023,1014,1166,20644],[2024,1551,1747,31873],[2025,1345,1504,22212]],"v1":[[2023,20644,20644,0.0],[2024,31874,31873,0.0],[2025,22212,22212,0.0]]},{"t":"신선편의식품(새싹채소)","g":"신선편의식품","nos":43,"k":{"k1":{"n":22,"firms":9,"prod":68.2,"zero":22.7,"same":0.0,"oth":9.1,"abs":0.0,"cont":68.2,"lo":18.2,"hi":85.2,"upper":77.3},"k2":{"n":20,"firms":9,"prod":50.0,"zero":30.0,"same":0.0,"oth":10.0,"abs":10.0,"cont":50.0,"lo":10.0,"hi":66.7,"upper":70.0},"k3":{"n":8,"firms":7,"prod":12.5,"zero":37.5,"same":0.0,"oth":12.5,"abs":37.5,"cont":12.5,"lo":0.0,"hi":42.9,"upper":62.5},"k5":{"n":3,"suppressed":true}},"k18":{"k1":{"n":22,"firms":9,"prod":68.2,"zero":22.7,"same":0.0,"oth":9.1,"abs":0.0,"cont":68.2,"upper":77.3},"k2":{"n":20,"firms":9,"prod":50.0,"zero":30.0,"same":0.0,"oth":10.0,"abs":10.0,"cont":50.0,"upper":70.0},"k3":{"n":8,"firms":7,"prod":12.5,"zero":37.5,"same":0.0,"oth":12.5,"abs":37.5,"cont":12.5,"upper":62.5}},"relink":{"k1":{"linked":0.0,"adj":68.2},"k2":{"linked":0.0,"adj":50.0},"k3":{"linked":0.0,"adj":12.5}},"bf":{"2018":[3,null,null,null],"2021":[3,null,null,null],"2022":[2,null,null,null],"2023":[12,83.3,66.7,null],"2024":[2,null,null,null],"2025":[21,null,null,null]},"bq":[[71.4,57.1,null],[null,null,null],[null,null,null],[87.5,66.7,null]],"qc":[81.5,1172.0,35782.0],"ns":[[2018,6,50.0],[2023,13,92.3],[2024,13,15.4],[2025,29,72.4]],"fl":[[10,10,8],[50.0,20.0,12.5]],"q2":{"k1":{"inc":[7,85.7],"new":[15,60.0]},"k2":{"inc":[5,60.0],"new":[15,46.7]},"k3":{"inc":null,"new":[8,12.5]}},"mk":[[2023,23,29,5977],[2024,25,34,1479],[2025,54,65,1737]],"v1":[[2023,5977,5977,0.0],[2024,1479,1479,0.0],[2025,1737,1737,0.0]]},{"t":"신선편의식품(기타)","g":"신선편의식품","nos":764,"k":{"k1":{"n":677,"firms":95,"prod":64.5,"zero":20.1,"same":9.7,"oth":1.6,"abs":4.0,"cont":64.5,"lo":56.4,"hi":71.4,"upper":79.8},"k2":{"n":608,"firms":86,"prod":45.6,"zero":22.7,"same":21.5,"oth":4.1,"abs":6.1,"cont":43.9,"lo":35.1,"hi":55.1,"upper":77.3},"k3":{"n":526,"firms":72,"prod":29.1,"zero":26.8,"same":17.7,"oth":11.6,"abs":14.8,"cont":26.6,"lo":19.6,"hi":38.1,"upper":73.2},"k5":{"n":269,"firms":43,"prod":23.8,"zero":17.8,"same":21.2,"oth":17.5,"abs":19.7,"cont":18.6,"lo":13.2,"hi":35.8,"upper":82.2}},"k18":{"k1":{"n":677,"firms":95,"prod":64.5,"zero":20.1,"same":9.7,"oth":1.6,"abs":4.0,"cont":64.5,"upper":79.8},"k2":{"n":608,"firms":86,"prod":45.6,"zero":22.7,"same":21.5,"oth":4.1,"abs":6.1,"cont":43.9,"upper":77.3},"k3":{"n":526,"firms":72,"prod":29.1,"zero":26.8,"same":17.7,"oth":11.6,"abs":14.8,"cont":26.6,"upper":73.2}},"relink":{"k1":{"linked":0.3,"adj":64.8},"k2":{"linked":0.7,"adj":46.2},"k3":{"linked":1.1,"adj":30.2}},"bf":{"2018":[132,61.4,50.0,32.6],"2019":[62,72.6,58.1,43.5],"2020":[75,69.3,48.0,26.7],"2021":[150,57.3,37.3,24.7],"2022":[107,68.2,43.0,24.3],"2023":[82,68.3,45.1,null],"2024":[69,63.8,null,null],"2025":[87,null,null,null]},"bq":[[43.9,26.6,11.9],[70.7,49.1,31.4],[71.6,44.2,29.3],[72.4,65.4,46.8]],"qc":[113.0,1145.2,5944.2],"ns":[[2018,253,52.2],[2019,237,26.2],[2020,269,27.9],[2021,346,43.4],[2022,347,30.8],[2023,325,25.2],[2024,297,23.2],[2025,285,30.5]],"fl":[[107,97,84],[68.2,56.7,50.0]],"q2":{"k1":{"inc":[353,64.0],"new":[324,65.1]},"k2":{"inc":[302,39.4],"new":[306,51.6]},"k3":{"inc":[261,26.1],"new":[265,32.1]}},"mk":[[2023,758,787,16307],[2024,893,913,19078],[2025,808,825,17908]],"v1":[[2023,16307,16307,0.0],[2024,19078,19078,0.0],[2025,17226,17908,-3.8]]},{"t":"즉석조리식품(국)","g":"즉석조리식품","nos":4191,"k":{"k1":{"n":3600,"firms":492,"prod":64.6,"zero":22.2,"same":5.7,"oth":1.6,"abs":5.9,"cont":64.6,"lo":59.8,"hi":68.9,"upper":77.8},"k2":{"n":2973,"firms":418,"prod":42.3,"zero":25.9,"same":13.3,"oth":3.6,"abs":14.9,"cont":40.9,"lo":36.6,"hi":47.8,"upper":74.1},"k3":{"n":2406,"firms":362,"prod":30.0,"zero":22.4,"same":16.0,"oth":5.2,"abs":26.4,"cont":28.3,"lo":24.7,"hi":35.4,"upper":77.6},"k5":{"n":1119,"firms":206,"prod":16.2,"zero":13.9,"same":23.3,"oth":9.7,"abs":36.9,"cont":14.8,"lo":11.8,"hi":21.7,"upper":86.1}},"k18":{"k1":{"n":3600,"firms":492,"prod":64.6,"zero":22.2,"same":5.7,"oth":1.6,"abs":5.9,"cont":64.6,"upper":77.8},"k2":{"n":2973,"firms":418,"prod":42.3,"zero":25.9,"same":13.3,"oth":3.6,"abs":14.9,"cont":40.9,"upper":74.1},"k3":{"n":2406,"firms":362,"prod":30.0,"zero":22.4,"same":16.0,"oth":5.2,"abs":26.4,"cont":28.3,"upper":77.6}},"relink":{"k1":{"linked":0.3,"adj":64.9},"k2":{"linked":1.2,"adj":43.5},"k3":{"linked":1.3,"adj":31.3}},"bf":{"2018":[331,57.4,33.8,26.6],"2019":[335,69.6,46.3,31.3],"2020":[453,55.8,35.5,31.6],"2021":[648,65.1,41.8,29.3],"2022":[639,62.4,39.9,30.5],"2023":[567,67.9,53.6,null],"2024":[627,71.0,null,null],"2025":[591,null,null,null]},"bq":[[50.0,30.1,21.0],[64.1,40.9,28.8],[66.6,44.6,31.1],[77.8,54.1,40.0]],"qc":[217.3,1000.0,4452.5],"ns":[[2018,920,36.0],[2019,928,36.1],[2020,1133,40.0],[2021,1469,44.1],[2022,1648,38.8],[2023,1719,33.0],[2024,1869,33.5],[2025,2222,26.6]],"fl":[[523,450,395],[75.7,59.6,51.9]],"q2":{"k1":{"inc":[1757,66.7],"new":[1843,62.7]},"k2":{"inc":[1371,49.1],"new":[1602,36.5]},"k3":{"inc":[959,37.0],"new":[1447,25.3]}},"mk":[[2023,1121,1425,26518],[2024,1387,1707,29210],[2025,1421,1706,29911]],"v1":[[2023,26518,26518,0.0],[2024,29210,29210,0.0],[2025,29911,29911,0.0]]},{"t":"즉석조리식품(탕)","g":"즉석조리식품","nos":3828,"k":{"k1":{"n":3170,"firms":523,"prod":69.1,"zero":21.4,"same":4.1,"oth":1.2,"abs":4.3,"cont":69.1,"lo":65.7,"hi":71.9,"upper":78.7},"k2":{"n":2493,"firms":447,"prod":47.9,"zero":27.8,"same":11.7,"oth":3.3,"abs":9.4,"cont":47.1,"lo":43.9,"hi":51.6,"upper":72.3},"k3":{"n":2002,"firms":392,"prod":35.7,"zero":24.1,"same":18.9,"oth":6.3,"abs":14.9,"cont":34.6,"lo":31.4,"hi":39.8,"upper":75.8},"k5":{"n":1008,"firms":225,"prod":22.4,"zero":16.0,"same":34.4,"oth":9.7,"abs":17.5,"cont":20.5,"lo":17.9,"hi":27.2,"upper":84.0}},"k18":{"k1":{"n":3168,"firms":522,"prod":69.1,"zero":21.3,"same":4.1,"oth":1.2,"abs":4.3,"cont":69.1,"upper":78.7},"k2":{"n":2491,"firms":446,"prod":47.9,"zero":27.8,"same":11.7,"oth":3.3,"abs":9.3,"cont":47.1,"upper":72.2},"k3":{"n":2000,"firms":391,"prod":35.8,"zero":24.1,"same":18.9,"oth":6.3,"abs":14.8,"cont":34.6,"upper":75.8}},"relink":{"k1":{"linked":0.1,"adj":69.2},"k2":{"linked":0.7,"adj":48.6},"k3":{"linked":1.0,"adj":36.8}},"bf":{"2017":[2,null,null,null],"2018":[240,67.5,45.8,39.6],"2019":[357,75.6,51.8,37.3],"2020":[409,67.0,42.5,32.3],"2021":[491,66.4,45.8,32.8],"2022":[503,65.2,50.1,38.6],"2023":[491,67.0,50.5,null],"2024":[677,74.0,null,null],"2025":[658,null,null,null]},"bq":[[52.3,31.6,20.4],[66.2,40.8,27.8],[76.1,57.5,43.0],[82.3,63.7,54.2]],"qc":[629.8,2740.5,10929.8],"ns":[[2018,593,40.5],[2019,795,44.9],[2020,1030,39.7],[2021,1207,40.7],[2022,1318,38.2],[2023,1475,33.3],[2024,1791,37.8],[2025,2116,31.1]],"fl":[[571,496,438],[76.2,60.1,51.1]],"q2":{"k1":{"inc":[1891,70.2],"new":[1279,67.4]},"k2":{"inc":[1397,51.0],"new":[1096,44.0]},"k3":{"inc":[1040,37.0],"new":[962,34.3]}},"mk":[[2023,2188,2912,81165],[2024,2533,3278,94253],[2025,3090,3689,106847]],"v1":[[2023,81217,81165,0.1],[2024,94253,94253,0.0],[2025,106847,106847,0.0]]},{"t":"즉석조리식품(수프)","g":"즉석조리식품","nos":790,"k":{"k1":{"n":685,"firms":164,"prod":66.1,"zero":23.4,"same":3.8,"oth":1.6,"abs":5.1,"cont":66.1,"lo":59.1,"hi":72.3,"upper":76.6},"k2":{"n":546,"firms":140,"prod":47.8,"zero":27.3,"same":8.1,"oth":5.9,"abs":11.0,"cont":46.0,"lo":40.3,"hi":55.3,"upper":72.8},"k3":{"n":436,"firms":122,"prod":33.0,"zero":29.4,"same":10.8,"oth":9.4,"abs":17.4,"cont":29.8,"lo":24.4,"hi":40.8,"upper":70.6},"k5":{"n":241,"firms":72,"prod":18.7,"zero":29.0,"same":17.0,"oth":13.3,"abs":22.0,"cont":17.0,"lo":10.6,"hi":27.7,"upper":71.0}},"k18":{"k1":{"n":685,"firms":164,"prod":66.1,"zero":23.4,"same":3.8,"oth":1.6,"abs":5.1,"cont":66.1,"upper":76.6},"k2":{"n":546,"firms":140,"prod":47.8,"zero":27.3,"same":8.1,"oth":5.9,"abs":11.0,"cont":46.0,"upper":72.8},"k3":{"n":436,"firms":122,"prod":33.0,"zero":29.4,"same":10.8,"oth":9.4,"abs":17.4,"cont":29.8,"upper":70.6}},"relink":{"k1":{"linked":0.1,"adj":66.3},"k2":{"linked":0.4,"adj":48.2},"k3":{"linked":0.7,"adj":33.7}},"bf":{"2018":[60,48.3,30.0,20.0],"2019":[102,60.8,45.1,40.2],"2020":[79,73.4,62.0,35.4],"2021":[102,72.5,48.0,34.3],"2022":[93,60.2,41.9,30.1],"2023":[110,65.5,54.5,null],"2024":[139,73.4,null,null],"2025":[105,null,null,null]},"bq":[[49.1,32.4,19.8],[56.9,38.7,26.4],[75.9,58.8,40.9],[82.4,63.6,46.5]],"qc":[236.3,975.0,4774.2],"ns":[[2018,146,41.1],[2019,210,48.6],[2020,221,35.7],[2021,262,38.9],[2022,314,29.6],[2023,335,32.8],[2024,370,37.6],[2025,411,25.5]],"fl":[[174,150,131],[67.8,52.7,36.6]],"q2":{"k1":{"inc":[274,65.7],"new":[411,66.4]},"k2":{"inc":[203,48.8],"new":[343,47.2]},"k3":{"inc":[148,35.8],"new":[288,31.6]}},"mk":[[2023,712,730,9738],[2024,992,613,9265],[2025,639,700,9079]],"v1":[[2023,9738,9738,0.0],[2024,9242,9265,-0.2],[2025,9079,9079,0.0]]},{"t":"즉석조리식품(순대)","g":"즉석조리식품","nos":1595,"k":{"k1":{"n":1429,"firms":161,"prod":74.9,"zero":15.3,"same":7.4,"oth":0.3,"abs":2.0,"cont":74.9,"lo":71.3,"hi":78.2,"upper":84.6},"k2":{"n":1252,"firms":153,"prod":60.4,"zero":20.8,"same":12.7,"oth":0.7,"abs":5.4,"cont":59.1,"lo":55.6,"hi":64.5,"upper":79.2},"k3":{"n":1125,"firms":146,"prod":48.2,"zero":22.4,"same":21.3,"oth":1.4,"abs":6.7,"cont":45.2,"lo":42.8,"hi":53.7,"upper":77.6},"k5":{"n":819,"firms":124,"prod":35.4,"zero":16.1,"same":34.1,"oth":1.0,"abs":13.4,"cont":32.5,"lo":29.8,"hi":41.6,"upper":83.9}},"k18":{"k1":{"n":1206,"firms":137,"prod":74.9,"zero":16.7,"same":6.3,"oth":0.4,"abs":1.7,"cont":74.9,"upper":83.3},"k2":{"n":1029,"firms":129,"prod":59.6,"zero":22.7,"same":11.8,"oth":0.8,"abs":5.2,"cont":58.0,"upper":77.4},"k3":{"n":902,"firms":122,"prod":47.8,"zero":25.1,"same":19.0,"oth":1.4,"abs":6.8,"cont":44.8,"upper":75.0}},"relink":{"k1":{"linked":0.7,"adj":75.6},"k2":{"linked":1.0,"adj":61.3},"k3":{"linked":1.3,"adj":49.5}},"bf":{"2017":[223,75.3,64.1,49.8],"2018":[198,72.7,58.1,49.5],"2019":[209,82.3,71.8,61.7],"2020":[189,75.1,56.1,37.6],"2021":[184,70.1,44.6,36.4],"2022":[122,73.0,63.1,54.1],"2023":[127,74.0,65.4,null],"2024":[177,75.1,null,null],"2025":[166,null,null,null]},"bq":[[61.0,41.8,31.4],[72.0,57.0,43.2],[80.0,67.6,54.2],[86.6,74.6,64.7]],"qc":[800.0,3388.0,13621.0],"ns":[[2018,1002,19.8],[2019,1072,19.5],[2020,1143,16.5],[2021,1187,15.5],[2022,1114,11.0],[2023,1034,12.3],[2024,1091,16.2],[2025,1136,14.6]],"fl":[[128,123,116],[79.7,73.2,74.1]],"q2":{"k1":{"inc":[1249,74.4],"new":[180,78.9]},"k2":{"inc":[1081,59.5],"new":[171,66.1]},"k3":{"inc":[964,46.1],"new":[161,60.9]}},"mk":[[2023,2186,2656,58710],[2024,2384,2767,67241],[2025,2440,2850,64240]],"v1":[[2023,58710,58710,0.0],[2024,67241,67241,0.0],[2025,64240,64240,0.0]]},{"t":"즉석조리식품(기타)","g":"즉석조리식품","nos":40439,"k":{"k1":{"n":36083,"firms":1672,"prod":64.4,"zero":20.3,"same":6.5,"oth":1.2,"abs":7.6,"cont":64.4,"lo":60.2,"hi":68.0,"upper":79.7},"k2":{"n":30673,"firms":1492,"prod":43.3,"zero":26.5,"same":18.4,"oth":2.7,"abs":9.1,"cont":41.0,"lo":38.3,"hi":48.6,"upper":73.5},"k3":{"n":25798,"firms":1331,"prod":30.1,"zero":24.3,"same":25.6,"oth":6.3,"abs":13.7,"cont":27.7,"lo":24.8,"hi":36.0,"upper":75.7},"k5":{"n":15161,"firms":919,"prod":16.0,"zero":19.0,"same":31.9,"oth":5.9,"abs":27.1,"cont":13.8,"lo":12.7,"hi":19.6,"upper":80.9}},"k18":{"k1":{"n":33443,"firms":1531,"prod":65.2,"zero":20.7,"same":6.4,"oth":0.9,"abs":6.7,"cont":65.2,"upper":79.2},"k2":{"n":28033,"firms":1350,"prod":43.5,"zero":27.1,"same":18.7,"oth":2.4,"abs":8.4,"cont":41.6,"upper":73.0},"k3":{"n":23158,"firms":1183,"prod":30.1,"zero":24.7,"same":26.0,"oth":6.5,"abs":12.7,"cont":28.2,"upper":75.3}},"relink":{"k1":{"linked":0.6,"adj":65.0},"k2":{"linked":1.4,"adj":44.7},"k3":{"linked":2.1,"adj":32.2}},"bf":{"2017":[2640,55.2,41.4,30.0],"2018":[3187,68.6,41.6,27.5],"2019":[4434,55.3,39.3,26.8],"2020":[4900,67.5,43.1,29.8],"2021":[5772,70.9,46.9,36.3],"2022":[4865,62.4,37.9,27.8],"2023":[4875,68.8,50.2,null],"2024":[5410,62.1,null,null],"2025":[4356,null,null,null]},"bq":[[57.3,40.9,28.6],[59.9,37.6,24.5],[66.1,41.6,28.5],[74.7,53.1,38.9]],"qc":[168.0,1081.0,5008.5],"ns":[[2018,6117,52.1],[2019,8981,49.4],[2020,10470,46.8],[2021,13119,44.0],[2022,13970,34.8],[2023,14483,33.7],[2024,15637,34.6],[2025,15335,28.4]],"fl":[[1415,1238,1085],[70.7,55.2,47.8]],"q2":{"k1":{"inc":[27503,64.4],"new":[8580,64.5]},"k2":{"inc":[22969,43.8],"new":[7704,41.6]},"k3":{"inc":[18742,30.9],"new":[7056,28.1]}},"mk":[[2023,18717,20004,516028],[2024,20684,21190,506119],[2025,20306,21647,527099]],"v1":[[2023,516656,516028,0.1],[2024,506101,506119,-0.0],[2025,527090,527099,-0.0]]},{"t":"간편조리세트","g":"간편조리세트","nos":8185,"k":{"k1":{"n":7127,"firms":490,"prod":59.4,"zero":23.8,"same":8.1,"oth":1.1,"abs":7.7,"cont":59.4,"lo":53.8,"hi":63.6,"upper":76.3},"k2":{"n":5765,"firms":400,"prod":27.9,"zero":29.7,"same":24.4,"oth":3.6,"abs":14.3,"cont":26.5,"lo":24.2,"hi":31.7,"upper":70.2},"k3":{"n":3992,"firms":313,"prod":11.8,"zero":20.8,"same":32.2,"oth":8.6,"abs":26.4,"cont":11.2,"lo":8.5,"hi":15.3,"upper":79.0},"k5":{"n":53,"firms":10,"prod":0.0,"zero":5.7,"same":22.6,"oth":9.4,"abs":62.3,"cont":0.0,"lo":0.0,"hi":0.0,"upper":94.3}},"k18":{"k1":{"n":7127,"firms":490,"prod":59.4,"zero":23.8,"same":8.1,"oth":1.1,"abs":7.7,"cont":59.4,"upper":76.3},"k2":{"n":5765,"firms":400,"prod":27.9,"zero":29.7,"same":24.4,"oth":3.6,"abs":14.3,"cont":26.5,"upper":70.2},"k3":{"n":3992,"firms":313,"prod":11.8,"zero":20.8,"same":32.2,"oth":8.6,"abs":26.4,"cont":11.2,"upper":79.0}},"relink":{"k1":{"linked":0.5,"adj":59.8},"k2":{"linked":1.9,"adj":29.8},"k3":{"linked":2.0,"adj":13.9}},"bf":{"2020":[53,37.7,5.7,0.0],"2021":[1657,62.0,29.6,13.2],"2022":[2282,54.7,24.7,11.1],"2023":[1773,64.5,31.1,null],"2024":[1362,58.1,null,null],"2025":[1058,null,null,null]},"bq":[[41.8,21.6,7.9],[55.1,24.1,9.6],[65.3,27.8,13.0],[76.1,39.7,18.2]],"qc":[168.5,898.3,3981.2],"ns":[[2020,53,100.0],[2021,1681,98.6],[2022,3467,65.8],[2023,3621,49.0],[2024,3517,38.7],[2025,2880,36.7]],"fl":[[490,400,313],[66.9,48.0,33.5]],"q2":{"k1":{"inc":[3843,60.2],"new":[3284,58.3]},"k2":{"inc":[2725,24.5],"new":[3040,31.0]},"k3":{"inc":[1692,10.4],"new":[2300,12.9]}},"mk":[[2023,2119,2412,28567],[2024,2050,2357,62202],[2025,2682,2887,31244]],"v1":[[2023,28567,28567,0.0],[2024,62202,62202,0.0],[2025,31244,31244,0.0]]}],"kw":{"ALL":{"n":970281,"bf":[107189,101393,106535,112492,110593,104822,107630,109662,109965],"k1":{"n":860316,"prod":63.6},"k3":{"n":643024,"prod":36.7},"k5":{"n":427609,"prod":26.3},"tt":[]},"저당·무당·제로":{"n":3909,"bf":[61,71,78,334,216,254,485,841,1569],"k1":{"n":2340,"prod":64.1},"k3":{"n":1014,"prod":33.8},"tt":["소스","탄산음료","혼합음료"]},"고단백·프로틴":{"n":3543,"bf":[98,180,189,342,559,569,519,527,560],"k1":{"n":2983,"prod":59.9},"k3":{"n":1937,"prod":23.4},"tt":["기타가공품","혼합음료","빵류(기타)"]},"비건·식물성":{"n":2920,"bf":[41,44,73,158,372,491,425,707,609],"k1":{"n":2311,"prod":57.2},"k3":{"n":1179,"prod":28.0},"tt":["과.채가공품","기타가공품","소스"]},"저칼로리·라이트":{"n":4446,"bf":[231,534,522,650,635,498,464,438,474],"k1":{"n":3972,"prod":64.6},"k3":{"n":3070,"prod":30.0},"tt":["즉석조리식품(기타)","캔디류(젤리)","혼합음료"]},"저염·저나트륨":{"n":345,"bf":[33,42,44,39,48,48,38,18,35],"k1":{"n":310,"prod":68.1},"k3":{"n":254,"prod":45.3},"tt":["기타 수산물가공품(어류)","소스","즉석조리식품(기타)"]},"글루텐프리":{"n":205,"bf":[3,7,23,16,13,13,31,55,44],"k1":{"n":161,"prod":52.2},"k3":{"n":75,"prod":25.3},"tt":["빵류(기타)","효소식품","빵류(케이크)"]},"마라":{"n":3653,"bf":[54,67,677,303,278,373,732,737,432],"k1":{"n":3221,"prod":55.8},"k3":{"n":1752,"prod":24.3},"tt":["소스","복합조미식품","즉석조리식품(기타)"]},"로제":{"n":2990,"bf":[44,70,150,206,867,560,406,361,326],"k1":{"n":2664,"prod":61.5},"k3":{"n":1897,"prod":30.0},"tt":["소스","복합조미식품","즉석조리식품(기타)"]},"그릭":{"n":338,"bf":[37,23,28,40,41,51,23,30,65],"k1":{"n":273,"prod":65.9},"k3":{"n":220,"prod":36.4},"tt":["기타가공품","빵류(케이크)","당류가공품"]},"탕후루":{"n":167,"bf":[0,0,0,2,1,5,132,22,5],"k1":{"n":162,"prod":49.4},"k3":{"n":8,"prod":12.5},"tt":["과.채가공품","당류가공품","기타 농산가공품"]},"두바이":{"n":158,"bf":[0,0,0,0,0,0,0,87,71],"k1":{"n":87,"prod":59.8},"k3":{"n":0,"prod":null},"tt":["초콜릿가공품","빵류(기타)","과자(쿠키)"]}},"q2":[{"k":1,"inc_n":73422,"inc_rate":57.0,"new_n":26071,"new_rate":58.2,"diff":-1.2,"lo":-6.7,"hi":4.5,"p":0.657,"cohorts_same_sign":5,"cohorts":8,"p_holm3":1.0,"p_holm6":1.0,"verdict":"차이 확인 안 됨"},{"k":2,"inc_n":62124,"inc_rate":32.9,"new_n":23682,"new_rate":33.7,"diff":-0.7,"lo":-5.2,"hi":4.0,"p":0.774,"cohorts_same_sign":4,"cohorts":7,"p_holm3":1.0,"p_holm6":1.0,"verdict":"차이 확인 안 됨"},{"k":3,"inc_n":51549,"inc_rate":22.1,"new_n":21370,"new_rate":22.0,"diff":0.1,"lo":-4.2,"hi":4.3,"p":0.96,"cohorts_same_sign":2,"cohorts":6,"p_holm3":1.0,"p_holm6":1.0,"verdict":"차이 확인 안 됨"}],"validation":{"V2":{"rows":7927213,"missing_report_no":7389,"missing_type":1175,"missing_qty":10,"rows_by_year":{"2016":591448,"2017":607627,"2018":644593,"2019":703229,"2020":750179,"2021":805554,"2022":879565,"2023":930758,"2024":979068,"2025":1035192},"dup_rows_no_year_type":100790,"dup_groups_with_diff_qty":1526,"rule":"번호·연도·유형이 같은 행은 생산량을 더한다. 번호·연도 단위 생산 여부는 그 해 모든 행의 생산량 합으로 정한다."},"V3":{"numbers":113368,"prod_zero_prod":2011,"prod_absent_prod":782,"prod_zero_prod_pct":1.8,"prod_absent_prod_pct":0.7},"V1":{"cells":45,"match_1ton":34,"over5pct":[["즉석섭취식품(김밥)",2023,5.1],["즉석섭취식품(햄버거)",2023,13.0]]}},"linkage":{"meta":{"cohort":113368,"provided":"한국식품산업클러스터진흥원 디지털식품정보플랫폼 데이터 추출(2026-11-24 제공)","report_rows":106963,"report_end_flag":{"아니오":106963},"report_types":{"즉석조리식품":56372,"즉석섭취식품":33533,"간편조리세트":10224,"신선편의식품":6834},"closure_rows":24563,"sales_years":[2023,2024,2025],"sales_channels":{"슈퍼마켓":[2023,2024,2025],"편의점":[2023,2024,2025],"하나로마트":[2025]},"sales_note":"유통 채널 판매 표본(POS) 집계. 해마다 들어 있는 채널이 달라 세 해 모두 있는 채널만 비교한다. 생산실적 유형과 1:1로 같지 않다."},"V5":{"all":{"n":113368,"linked":59.7},"by_type":{"즉석섭취식품(도시락)":{"n":18440,"linked":42.8},"즉석섭취식품(김밥)":{"n":5256,"linked":51.8},"즉석섭취식품(햄버거)":{"n":1968,"linked":47.8},"즉석섭취식품(선식)":{"n":399,"linked":62.2},"즉석섭취식품(기타)":{"n":23523,"linked":44.2},"신선편의식품(샐러드)":{"n":1807,"linked":71.6},"신선편의식품(절단과일)":{"n":2140,"linked":81.6},"신선편의식품(새싹채소)":{"n":43,"linked":65.1},"신선편의식품(기타)":{"n":764,"linked":73.2},"즉석조리식품(국)":{"n":4191,"linked":74.7},"즉석조리식품(탕)":{"n":3828,"linked":77.1},"즉석조리식품(수프)":{"n":790,"linked":79.1},"즉석조리식품(순대)":{"n":1595,"linked":75.9},"즉석조리식품(기타)":{"n":40439,"linked":68.8},"간편조리세트":{"n":8185,"linked":74.9}},"by_f":{"2017":{"n":9480,"linked":16.0},"2018":{"n":10193,"linked":25.5},"2019":{"n":12004,"linked":31.6},"2020":{"n":13524,"linked":38.9},"2021":{"n":14123,"linked":56.9},"2022":{"n":13595,"linked":69.3},"2023":{"n":12887,"linked":87.3},"2024":{"n":13687,"linked":92.3}},"by_s3":{"prod":{"n":16118,"linked":85.4},"zero":{"n":14430,"linked":74.3},"same":{"n":25704,"linked":13.3},"oth":{"n":4486,"linked":13.2},"abs":{"n":12181,"linked":17.5}},"by_last":{"2025":{"n":37056,"linked":95.3},"2024":{"n":12706,"linked":92.7},"2022~2023":{"n":22729,"linked":60.2},"2021 이전":{"n":40877,"linked":16.9}},"coarse_match":98.6,"upper_k3":{"all":{"n":72919,"prod":22.1,"gap":58.1,"gap_listed":8.4,"upper_listed":30.5},"즉석섭취식품(도시락)":{"n":13685,"prod":14.4,"gap":71.7,"gap_listed":3.9,"upper_listed":18.3},"즉석섭취식품(김밥)":{"n":2904,"prod":13.6,"gap":78.6,"gap_listed":2.2,"upper_listed":15.8},"즉석섭취식품(햄버거)":{"n":1042,"prod":8.3,"gap":83.8,"gap_listed":1.9,"upper_listed":10.3},"즉석섭취식품(선식)":{"n":308,"prod":38.3,"gap":31.8,"gap_listed":3.6,"upper_listed":41.9},"즉석섭취식품(기타)":{"n":16457,"prod":14.4,"gap":68.9,"gap_listed":5.9,"upper_listed":20.3},"신선편의식품(샐러드)":{"n":1055,"prod":24.8,"gap":46.5,"gap_listed":8.2,"upper_listed":33.1},"신선편의식품(절단과일)":{"n":1175,"prod":34.6,"gap":29.8,"gap_listed":5.7,"upper_listed":40.3},"신선편의식품(새싹채소)":{"n":8,"prod":12.5,"gap":50.0,"gap_listed":25.0,"upper_listed":37.5},"신선편의식품(기타)":{"n":526,"prod":29.1,"gap":44.1,"gap_listed":12.5,"upper_listed":41.6},"즉석조리식품(국)":{"n":2406,"prod":30.0,"gap":47.6,"gap_listed":16.9,"upper_listed":46.9},"즉석조리식품(탕)":{"n":2002,"prod":35.7,"gap":40.2,"gap_listed":13.4,"upper_listed":49.1},"즉석조리식품(수프)":{"n":436,"prod":33.0,"gap":37.6,"gap_listed":11.5,"upper_listed":44.5},"즉석조리식품(순대)":{"n":1125,"prod":48.2,"gap":29.4,"gap_listed":6.9,"upper_listed":55.1},"즉석조리식품(기타)":{"n":25798,"prod":30.1,"gap":45.6,"gap_listed":9.8,"upper_listed":39.9},"간편조리세트":{"n":3992,"prod":11.8,"gap":67.3,"gap_listed":24.9,"upper_listed":36.7}}},"first_year":{"n":67685,"lag":{"허가보다 앞(-1년 이하)":1.2,"같은 해":86.1,"1년 뒤":10.2,"2년 뒤":1.3,"3년 이상 뒤":1.2},"within1":96.3,"permit_before_2016":0.5},"closure":{"k1":{"n":99493,"abs":{"n":6087,"closed":51.7},"oth":{"n":1207,"closed":0.9},"same":{"n":14870,"closed":0.4},"zero":{"n":20336,"closed":2.7},"prod":{"n":56993,"closed":1.4},"abs_closed_of_all":3.2,"abs_of_all":6.1},"k2":{"n":85806,"abs":{"n":9178,"closed":74.0},"oth":{"n":3126,"closed":9.1},"same":{"n":25848,"closed":1.6},"zero":{"n":19218,"closed":2.6},"prod":{"n":28436,"closed":1.4},"abs_closed_of_all":7.9,"abs_of_all":10.7},"k3":{"n":72919,"abs":{"n":12181,"closed":83.0},"oth":{"n":4486,"closed":1.8},"same":{"n":25704,"closed":0.8},"zero":{"n":14430,"closed":2.7},"prod":{"n":16118,"closed":2.7},"abs_closed_of_all":13.9,"abs_of_all":16.7},"k3_by_type":{"즉석섭취식품(도시락)":{"n":13685,"abs":23.5,"abs_closed":95.8},"즉석섭취식품(김밥)":{"n":2904,"abs":5.6,"abs_closed":74.7},"즉석섭취식품(햄버거)":{"n":1042,"abs":8.9,"abs_closed":74.2},"즉석섭취식품(선식)":{"n":308,"abs":5.2,"abs_closed":75.0},"즉석섭취식품(기타)":{"n":16457,"abs":16.2,"abs_closed":80.9},"신선편의식품(샐러드)":{"n":1055,"abs":20.0,"abs_closed":91.0},"신선편의식품(절단과일)":{"n":1175,"abs":5.4,"abs_closed":81.2},"신선편의식품(기타)":{"n":526,"abs":14.8,"abs_closed":84.6},"즉석조리식품(국)":{"n":2406,"abs":26.4,"abs_closed":76.7},"즉석조리식품(탕)":{"n":2002,"abs":14.9,"abs_closed":72.6},"즉석조리식품(수프)":{"n":436,"abs":17.4,"abs_closed":82.9},"즉석조리식품(순대)":{"n":1125,"abs":6.7,"abs_closed":58.7},"즉석조리식품(기타)":{"n":25798,"abs":13.7,"abs_closed":78.6},"간편조리세트":{"n":3992,"abs":26.4,"abs_closed":72.8}}}}};
+
+// ── 핵심 로직 (DOM 독립, Node 테스트 가능)
+const D=AGG.types.map(r=>({t:r.t,g:r.g,nos:r.nos,k:Object.fromEntries(['k1','k2','k3'].map(k=>{const v=r.k[k];return [k,v&&!v.suppressed?[v.n,v.firms,v.prod,v.zero,v.same,v.oth,v.abs,v.lo,v.hi,null,v.cont,v.upper]:null]})),k18:r.k18,bf:r.bf,bq:r.bq,qc:r.qc,fl:r.fl,ns:r.ns,mk:r.mk,v1:r.v1,q2:r.q2,relink:r.relink,k5raw:r.k.k5}));
+const KW=AGG.kw, VAL=AGG.validation||{}, Q2=AGG.q2||[];
+const fmt=n=>n==null?'·':Number(n).toLocaleString('ko-KR'), f1=v=>v==null?'·':Number(v).toFixed(1), R0=v=>Math.round(v);
+const GS={'즉석섭취식품':'즉석섭취','즉석조리식품':'즉석조리','신선편의식품':'신선편의','간편조리세트':'간편조리세트'};
+function nm(t){if(t==='간편조리세트')return '밀키트';const m=t.match(/^(.+)\((.+)\)$/);if(!m)return t;return m[2]==='기타'?GS[m[1]]+' 기타':m[2]}
+const SLUG={'즉석섭취식품(도시락)':'dosirak','즉석섭취식품(김밥)':'gimbap','즉석섭취식품(햄버거)':'burger','즉석섭취식품(선식)':'seonsik','즉석섭취식품(기타)':'ready-etc','신선편의식품(샐러드)':'salad','신선편의식품(절단과일)':'cut-fruit','신선편의식품(새싹채소)':'sprout','신선편의식품(기타)':'fresh-etc','즉석조리식품(국)':'guk','즉석조리식품(탕)':'tang','즉석조리식품(수프)':'soup','즉석조리식품(순대)':'sundae','즉석조리식품(기타)':'cook-etc','간편조리세트':'mealkit'};
+const BYSLUG=Object.fromEntries(D.map(d=>[SLUG[d.t],d]));
+const K=x=>x&&({n:x[0],firms:x[1],prod:x[2],zero:x[3],same:x[4],oth:x[5],abs:x[6],lo:x[7],hi:x[8],cont:x[10],upper:x[11]});
+const BASE=KW.ALL.k3.prod, MAX=80, pos=v=>Math.min(v,MAX)/MAX*100;
+const ST=[['prod','생산 확인','--s-prod'],['zero','보고는 있고 생산량 0','--s-zero'],['same','번호만 없음(같은 유형 보고)','--s-same'],['oth','번호만 없음(다른 유형만 보고)','--s-oth'],['abs','업체 보고 없음','--s-abs']];
+const ALIAS=[[/밀키트|간편조리/,'간편조리세트'],[/김밥/,'즉석섭취식품(김밥)'],[/도시락/,'즉석섭취식품(도시락)'],[/햄버거|버거/,'즉석섭취식품(햄버거)'],[/선식/,'즉석섭취식품(선식)'],[/샐러드/,'신선편의식품(샐러드)'],[/과일/,'신선편의식품(절단과일)'],[/새싹/,'신선편의식품(새싹채소)'],[/순대/,'즉석조리식품(순대)'],[/수프|스프/,'즉석조리식품(수프)'],[/(?<![설사])탕(?!후루|수육)/,'즉석조리식품(탕)'],[/(?<![가-힣])국(?=$|[^가-힣]|[은는이가과와을를의도만]|류|물)/,'즉석조리식품(국)'],[/즉석조리|레토르트|볶음밥/,'즉석조리식품(기타)'],[/즉석섭취|샌드위치/,'즉석섭취식품(기타)'],[/신선편의|세척 ?채소|깐 ?채소/,'신선편의식품(기타)']];
+const KWA=[[/저당|무당|제로|무설탕/,'저당·무당·제로'],[/단백|프로틴/,'고단백·프로틴'],[/비건|식물성|대체육/,'비건·식물성'],[/칼로리|곤약|라이트/,'저칼로리·라이트'],[/저염|나트륨/,'저염·저나트륨'],[/글루텐/,'글루텐프리'],[/마라/,'마라'],[/로제/,'로제'],[/그릭/,'그릭'],[/탕후루/,'탕후루'],[/두바이/,'두바이']];
+const REFUSE=/매출|가격|얼마에|업체명|회사|브랜드|추천|뭐 만들|무엇을 만들|예측|전망|망할|성공할/;
+const ASK_K5=/5년|다섯 해|오년/;
+const ASK_GAP=/누락|상한|폐업|목록|끊긴|행 ?없음/;
+
+function evidence(q){
+ const ts0=ALIAS.filter(([r])=>r.test(q)).map(a=>a[1]),grp=t=>t.split('(')[0];
+ const ETC_WORD={'즉석섭취식품(기타)':/샌드위치|즉석섭취\s*기타/,'즉석조리식품(기타)':/레토르트|볶음밥|즉석조리\s*기타/,'신선편의식품(기타)':/세척 ?채소|깐 ?채소|신선편의\s*기타/};
+ const ts=ts0.filter(t=>!t.endsWith('(기타)')||(ETC_WORD[t]&&ETC_WORD[t].test(q))||!ts0.some(u=>u!==t&&grp(u)===grp(t)));
+ const ks=KWA.filter(([r])=>r.test(q)).map(a=>a[1]);
+ const ev={유형:[],키워드:[]};
+ D.filter(d=>ts.includes(d.t)).forEach(d=>{
+  const o={식품유형:d.t,번호수:d.nos};
+  ['k1','k2','k3'].forEach((k,i)=>{const v=K(d.k[k]);if(v)o[(i+1)+'년뒤']={대상:v.n,업체:v.firms,생산확인율:v.prod,구간:[v.lo,v.hi],생산량0:v.zero,번호만없음:+(v.same+v.oth).toFixed(1),업체보고없음:v.abs,연속생산률:v.cont,누락상한:v.upper}});
+  if(d.k5raw&&!d.k5raw.suppressed)o['5년뒤']={대상:d.k5raw.n,업체:d.k5raw.firms,생산확인율:d.k5raw.prod,구간:[d.k5raw.lo,d.k5raw.hi]};
+  const u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
+  if(u)o['목록반영상한']=u.upper_listed;
+  ev.유형.push(o);
+ });
+ ks.forEach(g=>{const v=KW[g];ev.키워드.push({키워드:g,번호수:v.n,새번호_2017:v.bf[0],새번호_2025:v.bf[8],확인율1년:v.k1.prod,확인율3년:v.k3.n>=100?v.k3.prod:null,대상3년:v.k3.n})});
+ if(ks.length)ev.키워드.push({키워드:'전체 식품(기준선)',확인율1년:KW.ALL.k1.prod,확인율3년:KW.ALL.k3.prod});
+ return ev;
+}
+
+function ruleAnswer(ev,q){
+ if(REFUSE.test(q)&&!ev.유형.length&&!ev.키워드.length)
+  return '이 서비스는 매출·가격·업체·추천·예측에는 답하지 않습니다. 볼 수 있는 것은 유형별·키워드별로 제품 번호가 몇 해 뒤에도 생산 보고되는 비율입니다. 매출 흐름은 식품정보24 판매정보를 보세요.';
+ const L=[];
+ ev.유형.forEach(o=>{
+  const a=o['1년뒤'],c=o['3년뒤'],f5=o['5년뒤'];
+  L.push(`${nm(o.식품유형)}: 첫 생산 1년 뒤 ${a?f1(a.생산확인율)+'%':'-'}, 3년 뒤 ${c?f1(c.생산확인율)+'%(100개 중 약 '+R0(c.생산확인율)+'개, 대상 '+fmt(c.대상)+'개, 95% 구간 '+f1(c.구간[0])+'~'+f1(c.구간[1])+'%)':'대상 부족'}의 번호에서 생산이 확인됐습니다.`);
+  if(ASK_K5.test(q)&&f5)L.push(`5년 뒤(확장 지표, 2017~2020년 첫 생산)는 ${f1(f5.생산확인율)}%(대상 ${fmt(f5.대상)}개)입니다.`);
+  if(ASK_GAP.test(q)&&c&&o['목록반영상한']!=null)L.push(`행이 없는 번호를 모두 생산으로 보면 상한 ${f1(c.누락상한)}%이고, 진흥원 품목 목록에 남은 번호만 생산으로 보면 ${f1(o['목록반영상한'])}%입니다.`);
+ });
+ if(ev.유형.length>=2){
+  const a=ev.유형[0]['3년뒤'],b=ev.유형[1]['3년뒤'];
+  if(a&&b){
+   const over=!(a.구간[1]<b.구간[0]||b.구간[1]<a.구간[0]);
+   L.push(`두 유형의 3년 뒤 95% 구간은 ${over?'겹쳐 이 자료만으로 차이를 단정하기 어렵습니다.':'겹치지 않습니다.'}`);
+  }
+ }
+ ev.키워드.forEach(o=>{
+  if(o.번호수)L.push(`제품명에 '${o.키워드}'가 붙은 새 번호는 ${fmt(o.새번호_2017)}개(2017년)에서 ${fmt(o.새번호_2025)}개(2025년)가 됐고, 3년 뒤 확인율은 ${o.확인율3년==null?'대상 부족':o.확인율3년+'%'}입니다. 전체 식품은 ${KW.ALL.k3.prod}%입니다.`);
+ });
+ if(L.length&&REFUSE.test(q))L.push('매출·가격·업체·추천·예측은 이 집계에 없어 답하지 않습니다. 매출 흐름은 식품정보24 판매정보를 보세요.');
+ return L.length?L.join('\n')+'\n생산 확인은 판매 성과나 단종의 증거가 아닙니다.':'집계에 없는 질문입니다. 간편식 15개 유형(밀키트, 김밥, 도시락, 순대, 국, 탕 등)이나 제품명 키워드(저당·제로, 고단백, 비건, 마라, 로제 등)로 물어 주세요.';
+}
+
+function evTable(ev){
+ let h='';
+ if(ev.유형.length){
+  h+=`<div class="tw"><table><tr><th>식품유형</th><th>시점</th><th>대상</th><th>생산 확인</th><th>연속 생산</th><th>생산량 0</th><th>번호만 없음</th><th>업체 보고 없음</th></tr>`;
+  ev.유형.forEach(o=>[1,2,3].forEach(i=>{const v=o[i+'년뒤'];if(v)h+=`<tr><td>${nm(o.식품유형)}</td><td>${i}년 뒤</td><td>${fmt(v.대상)}</td><td>${f1(v.생산확인율)}%</td><td>${f1(v.연속생산률)}%</td><td>${f1(v.생산량0)}%</td><td>${f1(v.번호만없음)}%</td><td>${f1(v.업체보고없음)}%</td></tr>`}));
+  h+='</table></div>';
+ }
+ if(ev.키워드.length){
+  h+=`<div class="tw"><table><tr><th>키워드</th><th>번호</th><th>새 번호 2017</th><th>새 번호 2025</th><th>1년 뒤</th><th>3년 뒤</th></tr>`;
+  ev.키워드.forEach(o=>h+=`<tr><td>${o.키워드}</td><td>${o.번호수?fmt(o.번호수):'·'}</td><td>${o.새번호_2017!=null?fmt(o.새번호_2017):'·'}</td><td>${o.새번호_2025!=null?fmt(o.새번호_2025):'·'}</td><td>${o.확인율1년??'·'}%</td><td>${o.확인율3년==null?'대상 부족':o.확인율3년+'%'}</td></tr>`);
+  h+='</table></div>';
+ }
+ return h;
+}
+
+const nums=s=>(String(s).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>parseFloat(x.replace(/,/g,'')));
+function numSets(ev,ov){
+ const rate=new Set(),cnt=new Set(),all=new Set();
+ const walk=(o,k)=>{
+  if(o==null)return;
+  if(Array.isArray(o)){o.forEach(x=>walk(x,k));return}
+  if(typeof o==='object'){for(const [kk,v] of Object.entries(o))walk(v,kk);return}
+  if(typeof o==='number'){
+   all.add(o);
+   if(/율|구간|생산량0|번호만없음|업체보고없음|상한/.test(k))rate.add(o);
+   else if(/대상|업체|번호수|새번호/.test(k))cnt.add(o);
+  }else if(typeof o==='string')nums(o).forEach(n=>all.add(n));
+ };
+ walk(ev,'');walk(ov,'');
+ return {rate,cnt,all};
+}
+function checkNumbers(text,ev,ov,q){
+ const S=numSets(ev,ov),qn=new Set(nums(q)),bad=[];let count=0;
+ const near=(set,n)=>set.has(n)||(Number.isInteger(n)&&[...set].some(v=>!Number.isInteger(v)&&Math.round(v)===n));
+ for(const m of String(text).matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(%p|%|개|곳|년|억|만)?/g)){
+  const n=parseFloat(m[1].replace(/,/g,'')),u=m[2]||'';count++;
+  if(qn.has(n))continue;
+  let ok;
+  if(u==='%p'||u==='억'||u==='만')ok=false;
+  else if(u==='%')ok=near(S.rate,n)||n===95||n===100;
+  else if(u==='개'||u==='곳')ok=S.cnt.has(n)||n===100||near(S.rate,n);
+  else if(u==='년')ok=(n>=2016&&n<=2026)||(n>=1&&n<=5);
+  else ok=near(S.all,n)||(n>=2016&&n<=2026)||[0,1,2,3,4,5,95,100].includes(n);
+  if(!ok)bad.push(n);
+ }
+ return {count,bad};
+}
+
+const CAVEAT='생산 확인은 판매 성과나 단종의 증거가 아닙니다.';
+function cardUrl(ev){const ts=ev.유형.map(o=>SLUG[o.식품유형]);if(ts.length>=2)return `#compare-${ts[0]}--${ts[1]}`;if(ts.length===1)return `#type-${ts[0]}`;if(ev.키워드.length)return '#keywords';return null}
+function respond(q){
+ const ev=evidence(q),has=ev.유형.length||ev.키워드.length;
+ if(!has)return REFUSE.test(q)?{status:'refused',reason:'매출·가격·업체·추천·예측은 이 집계에 없습니다.',suggest:['유형별 1·2·3년 뒤 생산 확인율','식품정보24 판매정보(최근 1년 판매 흐름)']}
+  :{status:'refused',reason:'집계에 없는 질문입니다.',suggest:['간편식 15개 유형(밀키트, 김밥, 순대 등)으로 묻기','제품명 키워드(저당·제로, 고단백, 비건 등)로 묻기']};
+ const figures=[];
+ ev.유형.forEach(o=>[1,2,3].forEach(k=>{const v=o[k+'년뒤'];if(v)figures.push({type:o.식품유형,k,value:v.생산확인율,unit:'%',n_numbers:v.대상,n_firms:v.업체,ci:v.구간})}));
+ ev.키워드.filter(o=>o.번호수).forEach(o=>figures.push({keyword:o.키워드,metric:'새 번호 수',y2017:o.새번호_2017,y2025:o.새번호_2025,k3:o.확인율3년,n_k3:o.대상3년}));
+ return {status:'answered',intent:{type:ev.유형.map(o=>o.식품유형),keyword:ev.키워드.filter(o=>o.번호수).map(o=>o.키워드),metric:'k년 뒤 생산 확인율'},figures,answer_text:ruleAnswer(ev,q),caveats:REFUSE.test(q)?[CAVEAT,'매출·가격·업체·추천·예측은 이 집계에 없습니다.']:[CAVEAT],
+  source:{dataset:'식품·식품첨가물 생산실적 보고 현황(식품안전나라)',base_year:2025,build:AGG.meta.build,verified:'V1·V2·V3·V4·V5·V7'},card_url:cardUrl(ev)};
+}
+
+// ── DOM 유틸
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], el=(t,h)=>{const e=document.createElement(t);if(h!=null)e.innerHTML=h;return e};
+const ICON={box:'<path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/>',range:'<path d="M4 18h16M7 14V8M12 14V5M17 14v-3"/>',base:'<path d="M3 12h18" stroke-dasharray="3 3"/><path d="M6 8v8M18 6v12"/>',check:'<path d="m5 12 4 4 10-10"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'};
+const ICON_SVG=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const ic=k=>`<i>${ICON_SVG(k)}</i>`;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ── 테마 전환
+(function(){
+ const saved=store.get('dabom-theme');
+ if(saved==='light'||saved==='dark')document.documentElement.dataset.theme=saved;
+ const isDark=()=>document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+ const paint=()=>{$('#themeBtn').innerHTML=ICON_SVG(isDark()?'sun':'moon');$('#themeBtn').setAttribute('aria-pressed',String(isDark()))};
+ paint();
+ $('#themeBtn').onclick=()=>{const next=isDark()?'light':'dark';document.documentElement.dataset.theme=next;store.set('dabom-theme',next);paint()};
+})();
+
+// ── 툴팁
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{
+ const t=e.target.closest('[data-tip]');
+ if(t){tip.innerHTML=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-296)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-110)+'px'}
+ else tip.style.display='none';
+});
+
+// ── 공통 계산
+const ok=D.filter(d=>d.k.k3&&d.k.k3[0]>=100), lo=ok.reduce((a,b)=>a.k.k3[2]<b.k.k3[2]?a:b), hi=ok.reduce((a,b)=>a.k.k3[2]>b.k.k3[2]?a:b);
+const NOS=D.reduce((s,d)=>s+d.nos,0), N3=D.reduce((s,d)=>s+(d.k.k3?d.k.k3[0]:0),0);
+const V1=D.flatMap(d=>d.v1.map(r=>({t:d.t,y:r[0],a:r[1],b:r[2],p:r[3]}))), V1same=V1.filter(c=>Math.abs(c.a-c.b)<=1).length, V1big=V1.filter(c=>Math.abs(c.p)>=5);
+
+// ── 숫자 올라가기
+const tk=(v,dec=0)=>`<span class="tk" data-to="${v}" data-dec="${dec}">${dec?Number(v).toFixed(dec):fmt(v)}</span>`;
+const STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(root){
+ if(STILL||document.hidden)return;
+ root.querySelectorAll('.tk').forEach(e=>{
+  const to=+e.dataset.to,dec=+e.dataset.dec,t0=performance.now(),dur=650;
+  const f=t=>{const p=Math.min((t-t0)/dur,1),v=to*(1-Math.pow(1-p,3));e.textContent=dec?v.toFixed(dec):fmt(Math.round(v));if(p<1)requestAnimationFrame(f);else e.textContent=dec?to.toFixed(dec):fmt(to)};
+  requestAnimationFrame(f);
+ });
+}
+const sg=v=>(v>0?'▲':'▼')+f1(Math.abs(v)), dc=v=>v<0?'dn':'upc';
+const kc=(icon,lb,v,dl)=>`<div class="kc"><div class="top"><div><div class="v">${v}</div><div class="lb">${lb}</div></div><span class="ib">${ICON_SVG(icon)}</span></div><div class="dl">${dl}</div></div>`;
+$('#kpis').innerHTML=[
+ kc('box','분석한 제품 번호',`${tk(NOS)}<small>개</small>`,`3년 뒤 대상 ${fmt(N3)}개 · 간편식 15개 유형`),
+ kc('range','3년 뒤 생산 확인율 범위',`${tk(lo.k.k3[2],1)}~${tk(hi.k.k3[2],1)}<small>%</small>`,`<span>기준선과 차이 <span class="${dc(lo.k.k3[2]-BASE)}">${sg(lo.k.k3[2]-BASE)}</span>~<span class="${dc(hi.k.k3[2]-BASE)}">${sg(hi.k.k3[2]-BASE)}</span>%p</span>`),
+ kc('base','전체 식품 기준선(3년 뒤)',`${tk(BASE,1)}<small>%</small>`,`1년 뒤 ${f1(KW.ALL.k1.prod)}%에서 <span class="${dc(BASE-KW.ALL.k1.prod)}">${sg(BASE-KW.ALL.k1.prod)}%p</span>`),
+ kc('check','통계 책자와 합계 일치',`${tk(V1same)}<small>/${V1.length}칸</small>`,`5% 이상 차이 ${V1big.length}칸 · 2023~2025년`)
+].join('');
+
+function ladder(){
+ let h='',g='';
+ D.forEach(d=>{
+  if(d.g!==g){g=d.g;h+=`<div class="grp">${g}</div>`}
+  const a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),thin=c.n<100;
+  const t=`<b>${d.t}</b><br>1년 뒤 ${f1(a.prod)}% (대상 ${fmt(a.n)})<br>2년 뒤 ${f1(b.prod)}% (대상 ${fmt(b.n)})<br>3년 뒤 ${f1(c.prod)}% (대상 ${fmt(c.n)}, 업체 ${fmt(c.firms)})<br>95% 구간 ${c.lo}~${c.hi}%`;
+  h+=`<a class="row${thin?' thin':''}" href="#type-${SLUG[d.t]}" data-i="${D.indexOf(d)}" data-v3="${c.prod}" data-tip="${t.replace(/"/g,'&quot;')}" aria-label="${d.t} 3년 뒤 ${c.prod}%"><span class="nm">${nm(d.t)}${thin?' <span class="faint sm">대상 적음</span>':''}</span><span class="trk"><span class="b1" style="width:${pos(a.prod)}%"></span><span class="b2" style="width:${pos(b.prod)}%"></span><span class="b3" style="width:${pos(c.prod)}%"></span><span class="ci" style="left:${pos(c.lo)}%;width:${Math.max(pos(c.hi)-pos(c.lo),.5)}%"></span><span class="base" style="left:${pos(BASE)}%"></span></span><span class="val"><b>${f1(c.prod)}%</b><span class="vs"> / ${BASE}</span><span class="dpill ${dc(c.prod-BASE)}">${sg(c.prod-BASE)}</span></span></a>`;
+ });
+ $('#lad').innerHTML=h;
+ $('#axis').innerHTML='<div></div><div>'+[0,20,40,60,80].map(v=>`<span style="left:${pos(v)}%">${v}%</span>`).join('')+'</div><div></div>';
+}
+const legend=()=>ST.map(([,n,c])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('');
+const stackBar=(c,label)=>`<span class="stk">${ST.map(([k,n,col])=>`<i style="width:${c[k]}%;background:var(${col})" data-tip="${label} · ${n} ${f1(c[k])}%"></i>`).join('')}</span>`;
+function stacks(){
+ $('#stleg').innerHTML=legend();
+ let h='',g='';
+ D.forEach(d=>{
+  if(d.g!==g){g=d.g;h+=`<div class="grp">${g}</div>`}
+  const c=K(d.k.k3);
+  h+=`<a class="row" href="#type-${SLUG[d.t]}"><span class="nm">${nm(d.t)}</span>${stackBar(c,nm(d.t))}<span class="val">대상 ${fmt(c.n)}</span></a>`;
+ });
+ $('#stk').innerHTML=h;
+}
+ladder();stacks();
+
+// ── 질문 응답
+function renderAnswer(q,text,badge,ev){
+ const ts=ev.유형.map(o=>o.식품유형);
+ const figs=ev.유형.slice(0,2).flatMap(o=>[1,3].map(i=>{const v=o[i+'년뒤'];return v?`<div class="fig"><div class="k">${nm(o.식품유형)} · ${i}년 뒤</div><div class="v num">${f1(v.생산확인율)}%</div><div class="n">대상 ${fmt(v.대상)} · 업체 ${fmt(v.업체)}</div></div>`:''})).join('')
+  +ev.키워드.filter(o=>o.번호수).slice(0,2).map(o=>`<div class="fig"><div class="k">'${o.키워드}' 새 번호</div><div class="v num">${fmt(o.새번호_2025)}</div><div class="n">2017년 ${fmt(o.새번호_2017)} → 2025년</div></div>`).join('');
+ const acts=ts.slice(0,2).map(t=>`<a class="btn g s" href="#type-${SLUG[t]}">${nm(t)} 카드 열기</a>`).join('')
+  +(ts.length>=2?`<a class="btn g s" href="#compare-${SLUG[ts[0]]}--${SLUG[ts[1]]}">두 유형 비교</a>`:'')
+  +(ev.키워드.length?`<a class="btn g s" href="#keywords">키워드 표</a>`:'')
+  +`<a class="btn g s" href="#data">근거 보기</a>`;
+ $('#answer').innerHTML=`<div class="ch"><span class="q">${q.replace(/</g,'&lt;')}</span>${badge}</div><div class="txt"></div>${figs?`<div class="figs">${figs}</div>`:''}<div class="acts">${acts}</div>${ev.유형.length||ev.키워드.length?`<details><summary>근거 표 보기</summary>${evTable(ev)}</details>`:''}`;
+ $('#answer').classList.remove('busy');
+ $('#answer .txt').innerHTML=text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/(?<![~\d.,])\d[\d,]*(?:\.\d+)?%(?! 구간)/g,m=>`<mark class="hl">${m}</mark>`);
+}
+const B=(cls,t)=>`<span class="pill ${cls}">${t}</span>`;
+let sample=null;window.claude?.use?.('sample').then(s=>{sample=s}).catch(()=>{});
+let asking=0;
+const OVERVIEW=D.map(d=>({식품유형:d.t,확인율3년:d.k.k3[2],대상3년:d.k.k3[0]}));
+async function ask(q){
+ const id=++asking,ev=evidence(q),base=ruleAnswer(ev,q),A=$('#answer'),has=ev.유형.length||ev.키워드.length;
+ if(!has){renderAnswer(q,base,B('w','집계 범위 외 · 응답 거절'),ev);return}
+ if(!sample){
+  const chk=checkNumbers(base,ev,OVERVIEW,q);
+  renderAnswer(q,base,B('ok',`근거 집계 응답 · 숫자 ${chk.count}개 검증 완료`),ev);
+  return;
+ }
+ A.classList.add('busy');
+ A.innerHTML=`<div class="ch"><span class="q">${q.replace(/</g,'&lt;')}</span>${B('ai','AI가 집계를 읽는 중')}</div><div class="build" aria-label="답을 만드는 중"><span style="width:92%"></span><span style="width:74%"></span><span style="width:56%"></span></div>`;
+ const prompt=`너는 식품 제품 번호의 생산 이력 집계를 안내한다. 규칙: ① 아래 [집계]에 있는 수치만 그대로 쓴다. 새 수치를 만들거나 빼기·나누기로 계산하지 않는다. ② 집계에 없는 내용은 "집계에 없습니다"라고 말한다. ③ 수치에는 대상 수를 붙인다. ④ 생산 확인은 판매 성과나 단종의 증거가 아니라는 점을 한 문장으로 밝힌다. ⑤ 추천, 예측, 원인 단정은 하지 않는다. ⑥ 업체명·제품명은 쓰지 않는다. ⑦ 한국어 평서문 3~5문장, 목록·굵은 글씨·머리말 없이 쓴다.\n용어: 생산확인율은 첫 생산 뒤 그 해에 생산량이 0보다 큰 번호의 비율(%). 번호만없음은 업체가 다른 제품은 보고했는데 이 번호의 행이 없는 경우.\n[집계]\n${JSON.stringify(ev)}\n[전체 유형 개요]\n${JSON.stringify(OVERVIEW)}\n[질문]\n${q}`;
+ try{
+  const r=await sample(prompt,{modelTier:'quick',cache:false});
+  if(id!==asking)return;
+  const c=checkNumbers(r.text,ev,OVERVIEW,q);
+  if(c.bad.length)renderAnswer(q,base,B('w',`근거 집계 응답 · AI 답에 없는 숫자(${c.bad.slice(0,3).join(', ')}) 차단`),ev);
+  else renderAnswer(q,r.text,B('ok',`AI 답 · 숫자 ${c.count}개 모두 집계와 일치`),ev);
+ }catch(e){
+  if(id!==asking)return;
+  const chk=checkNumbers(base,ev,OVERVIEW,q);
+  renderAnswer(q,base,B('ok',`근거 집계 응답 · 숫자 ${chk.count}개 검증 완료`),ev);
+ }
+}
+$('#askf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(q){ask(q);$('#answer').scrollIntoView({behavior:STILL?'auto':'smooth',block:'nearest'})}});
+['밀키트는 3년 뒤에 얼마나 남나?','김밥과 순대는 어떻게 다른가?','저당·제로 제품은 얼마나 늘었나?'].forEach(t=>{const b=el('button',t);b.type='button';b.onclick=()=>{$('#q').value=t;ask(t)};$('#chips').append(b)});
+{const q='밀키트는 3년 뒤에 얼마나 남나?',ev=evidence(q),txt=ruleAnswer(ev,q),chk=checkNumbers(txt,ev,OVERVIEW,q);renderAnswer(q,txt,B('ok',`예시 질문 · 숫자 ${chk.count}개 검증 완료`),ev)}
+function focusAsk(){if(location.hash&&location.hash!=='#home')location.hash='home';setTimeout(()=>{$('#q').focus();$('.hero').scrollIntoView({block:'start'})},30)}
+$$('[data-ask-focus]').forEach(b=>b.onclick=focusAsk);
+
+// ── 유형 카드
+const TABS=[['state','상태 구성'],['cohort','첫 생산 연도별'],['qty','첫 해 생산량별'],['new','새 번호 비중'],['market','시장 흐름'],['sens','민감도·누락']];
+let tsel='k3';let ttab=store.get('dabom-ttab')||'state';if(!TABS.some(([k])=>k===ttab))ttab='state';
+function cohortChart(d){
+ const ys=Object.keys(d.bf),W=1040,H=320,L=44,R=12,T=18,Bm=44,cw=(W-L-R)/ys.length,bw=Math.min(16,cw/4),y=v=>T+(100-v)*(H-T-Bm)/100;
+ let s=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end">${v}%</text>`).join('');
+ const on=+tsel.slice(1);
+ ys.forEach((yy,i)=>{
+  const r=d.bf[yy],cx=L+cw*i+cw/2;
+  [1,2,3].forEach((k,j)=>{const v=r[k];if(v==null)return;const x=cx+(j-1)*(bw+3)-bw/2;s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(y(0)-y(v),1)}" rx="3" fill="var(${k===on?'--s-prod':'--a2'})" opacity="${k===on?1:.35}" data-tip="첫 생산 ${yy}년 · ${k}년 뒤 ${f1(v)}% (번호 ${fmt(r[0])})"/>`});
+  s+=`<text x="${cx}" y="${H-20}" font-size="11.5" text-anchor="middle">${yy}</text><text x="${cx}" y="${H-6}" font-size="10" text-anchor="middle">${fmt(r[0])}</text>`;
+ });
+ const bl=(KW.ALL['k'+on]||{}).prod;
+ if(bl!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${y(bl)}" y2="${y(bl)}" stroke="var(--up)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R}" y="${y(bl)-6}" font-size="11" text-anchor="end" style="fill:var(--up)">전체 식품 ${on}년 뒤 ${bl}%</text>`;
+ return `<p class="selnote">위 카드에서 고른 <b>${on}년 뒤</b> 막대를 진하게 표시했습니다. 다른 시점은 위 카드를 누르세요.</p><div class="tw chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="첫 생산 연도별 생산 확인율, ${on}년 뒤 강조" style="width:100%;min-width:540px;height:auto">${s}</svg></div><div class="leg"><span><i style="background:var(--s-prod)"></i>${on}년 뒤(고른 시점)</span><span><i style="background:var(--a2);opacity:.45"></i>다른 시점(왼쪽부터 1·2·3년 뒤)</span>${bl!=null?`<span><i class="ln"></i>전체 식품 ${on}년 뒤</span>`:''}</div><p class="sub sm">막대 아래 숫자는 그 해 처음 생산된 번호 수입니다. 최근 해는 기간이 지나지 않아 값이 없습니다.${bl==null?' 전체 식품의 2년 뒤 값은 집계하지 않아 기준선을 그리지 않았습니다.':''}</p>`;
+}
+function spark(d){
+ const a=d.ns.filter(r=>r[0]>=2019&&r[2]!=null);if(a.length<2)return '<p class="sub">값이 부족합니다.</p>';
+ const W=560,H=200,L=36,R=42,x=i=>L+i*(W-L-R)/(a.length-1),y=v=>H-30-v*(H-50)/100;
+ const p=a.map((r,i)=>`${x(i)},${y(r[2])}`).join(' ');
+ return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="그 해 생산된 번호 중 새 번호 비중" style="width:100%;height:auto">${[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end">${v}%</text>`).join('')}<polygon points="${x(0)},${y(0)} ${p} ${x(a.length-1)},${y(0)}" fill="var(--tint)"/><polyline points="${p}" fill="none" stroke="var(--s-prod)" stroke-width="2.5"/>${a.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[2])}" r="${i===a.length-1?5:3}" fill="var(--s-prod)" data-tip="${r[0]}년 · 생산된 번호 ${fmt(r[1])}개 중 새 번호 ${f1(r[2])}%"/><text x="${x(i)}" y="${H-10}" font-size="11" text-anchor="middle">${r[0]}</text>`).join('')}<text class="lab" x="${x(a.length-1)+8}" y="${y(a[a.length-1][2])+4}" font-size="13">${Math.round(a[a.length-1][2])}%</text></svg></div><p class="sub sm">높을수록 해마다 번호가 많이 바뀌는 유형입니다. 번호가 바뀐 것을 상품의 수명으로 읽지 않습니다.</p>`;
+}
+function listedRow(d){
+ const L=AGG.linkage,u=L&&L.V5.upper_k3[d.t],cl=L&&L.closure.k3_by_type[d.t];
+ if(!u)return '';
+ const clTxt=cl?` 또한 3년 뒤 '업체 보고 없음' 번호 중 ${f1(cl.abs_closed)}%는 그 해까지 폐업한 업체의 번호였습니다.`:'';
+ return `<p class="sub sm"><b>진흥원 품목 목록으로 좁힌 범위(3년 뒤)</b>: 행 없음 ${f1(u.gap)}% 가운데 지금도 품목제조보고 목록에 남은 번호는 ${f1(u.gap_listed)}%입니다. 이 번호만 생산으로 보면 <b>${f1(u.upper_listed)}%</b>(대상 ${fmt(u.n)}개)로 범위가 좁아집니다.${clTxt} (목록은 2026-11 기준)</p>`;
+}
+function k5row(d){
+ const v=d.k5raw;if(!v)return '';
+ if(v.suppressed)return `<p class="sub sm">5년 뒤: 대상이 ${v.n}개라 싣지 않았습니다.</p>`;
+ return `<p class="sub sm"><b>5년 뒤(확장 지표)</b>: ${f1(v.prod)}% (대상 ${fmt(v.n)}개, 95% 구간 ${v.lo}~${v.hi}%, 2017~2020년 첫 생산 번호). 전체 식품 5년 뒤 ${KW.ALL.k5?KW.ALL.k5.prod+'%':'·'}.</p>`;
+}
+function tpanel(d){
+ const k1=K(d.k.k1),k3=K(d.k.k3);
+ if(ttab==='state')return `<div class="leg">${legend()}</div><div class="lad">${['k1','k2','k3'].map((k,i)=>{const v=K(d.k[k]);return v?`<div class="row" style="cursor:default"><span class="nm">${i+1}년 뒤</span>${stackBar(v,(i+1)+'년 뒤')}<span class="val">대상 ${fmt(v.n)}</span></div>`:''}).join('')}</div><ul class="plain sub"><li>말할 수 있는 것: 이 유형으로 보고된 번호 가운데 몇 해 뒤에도 생산 보고가 확인된 비율과 대상 수.</li><li>말할 수 없는 것: 판매 성과, 생산이 멈춘 이유, 개별 제품의 앞날.</li><li>1년 뒤 ${f1(k1.prod)}%에서 3년 뒤 ${f1(k3.prod)}%로 내려갑니다. 3년 뒤 업체 보고 자체가 없는 경우는 ${f1(k3.abs)}%입니다.</li></ul>`;
+ if(ttab==='cohort')return Object.keys(d.bf).length?cohortChart(d):'<p class="sub">값이 부족합니다.</p>';
+ if(ttab==='qty')return d.bq?`<div class="tw"><table><tr><th>첫 해 생산량</th><th>1년 뒤</th><th>2년 뒤</th><th>3년 뒤</th></tr>${d.bq.map((r,i)=>`<tr><td>${['가장 작은 1/4','둘째 1/4','셋째 1/4','가장 큰 1/4'][i]}</td>${r.map(v=>`<td>${f1(v)}</td>`).join('')}</tr>`).join('')}</table></div><p class="sub sm">경계 ${d.qc.map(v=>fmt(Math.round(v))+'kg').join(' / ')} · 단위 %</p>`:'<p class="sub">번호가 40개 미만이라 나누지 않았습니다.</p>';
+ if(ttab==='new')return spark(d);
+ if(ttab==='market')return `<div class="tw"><table><tr><th>연도</th><th>생산액(억 원)</th><th>국내판매액(억 원)</th><th>생산량(톤)</th></tr>${d.mk.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(r[3])}</td></tr>`).join('')}</table></div><p class="sub sm">식약처 「식품 등의 생산실적」 유형 합계입니다. 생산 이력과 판매 수치는 모집단이 달라 합치지 않습니다.</p>`;
+ return `<div class="tw"><table><tr><th>시점</th><th>생산 확인율</th><th>연속 생산률</th><th>번호 교체 후보 포함</th><th>행 없음 모두 생산(상한)</th><th>2018년 이후만</th><th>기존 업체 번호</th><th>신규 업체 번호</th></tr>${['k1','k2','k3'].map((k,i)=>{const v=K(d.k[k]),s=d.k18[k],q=d.q2[k],rl=(d.relink||{})[k];return v?`<tr><td>${i+1}년 뒤</td><td>${f1(v.prod)}</td><td>${f1(v.cont)}</td><td>${rl?f1(rl.adj)+' (+'+f1(rl.linked)+')':'·'}</td><td>${f1(v.upper)}</td><td>${s&&!s.suppressed&&s.prod!=null?f1(s.prod)+' ('+fmt(s.n)+')':'·'}</td><td>${q.inc?f1(q.inc[1])+' ('+fmt(q.inc[0])+')':'·'}</td><td>${q.new?f1(q.new[1])+' ('+fmt(q.new[0])+')':'·'}</td></tr>`:''}).join('')}</table></div><p class="sub sm">단위 %. 관측된 확인율은 행 없음을 모두 미생산으로 본 하한이고, 상한은 행 없음을 모두 생산으로 본 값입니다. 기존 업체는 첫 생산 전에 같은 유형을 생산한 기록이 있는 업체입니다. '번호 교체 후보'는 같은 업체·유형에서 이름이 비슷한 새 번호가 그 해 생산된 경우를 이어진 것으로 본 민감도 값입니다.</p>${k5row(d)}${listedRow(d)}`;
+}
+
+// ── 쉬운 설명 & 그래프
+function pict(v){const n=R0(v);return `<div class="pict" role="img" aria-label="100개 중 ${n}개">${Array.from({length:100},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
+function dname(d){return d.t==='간편조리세트'?'밀키트':nm(d.t)}
+function cmpWord(v){const g=v-BASE;return Math.abs(g)<3?'모든 식품 평균과 비슷해요':g<0?`모든 식품 평균(100개 중 ${R0(BASE)}개)보다 적어요`:`모든 식품 평균(100개 중 ${R0(BASE)}개)보다 많아요`}
+function plainSay(d){
+ const c=K(d.k.k3),a=K(d.k.k1),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
+ if(!c)return `<p class="say">${dname(d)}는 새로 나온 제품 수가 적어 비율을 싣지 않았습니다.</p>`;
+ const rng=u?` (품목 목록 반영 상한 ${f1(u.upper_listed)}%)`:'';
+ return `<p class="say">새로 나온 <b>${dname(d)}</b> 제품 100개 중 <strong>약 ${R0(c.prod)}개(${f1(c.prod)}%)</strong>가 3년 뒤에도 만들어졌어요${rng}. ${cmpWord(c.prod)}.${a?` 1년 뒤에는 100개 중 약 ${R0(a.prod)}개였어요.`:''}</p>`;
+}
+function renderGuide(){
+ const mk=BYSLUG.mealkit,c=K(mk.k.k3),sd=K(BYSLUG.sundae.k.k3);
+ $('#gex').innerHTML=`${pict(c.prod)}<div><p class="say" style="margin:0 0 6px">화면에 <b>"밀키트 3년 뒤 생산 확인율 ${f1(c.prod)}%"</b>라고 나오면,</p><p class="say" style="margin:0">→ 새로 나온 밀키트 제품 100개 중 <strong>약 ${R0(c.prod)}개</strong>가 3년 뒤에도 만들어졌다는 뜻이에요. 모든 식품 평균은 약 ${R0(BASE)}개, 순대는 약 ${R0(sd.prod)}개예요.</p><div class="pkey"><span><i style="background:var(--s-prod)"></i>3년 뒤에도 만든 제품</span><span><i style="background:color-mix(in srgb,var(--sub) 18%,transparent)"></i>기록이 끊긴 제품</span></div></div>`;
+ $('#gok').innerHTML=[`"새로 나온 밀키트 제품 100개 중 약 ${R0(c.prod)}개가 3년 뒤에도 생산됐다(대상 ${fmt(c.n)}개)."`,`"밀키트는 모든 식품 평균(약 ${R0(BASE)}개)보다 3년 뒤에도 만드는 비율이 낮다."`,`"같은 기준으로 세면 순대(약 ${R0(sd.prod)}개)가 밀키트보다 3년 뒤에도 만드는 비율이 높다."`].map(x=>`<li>${x}</li>`).join('');
+ const L=AGG.linkage;
+ if(L)$('#gfaq1').textContent=`대부분 그만 만든 것으로 보입니다. 기록이 끊긴 제품 번호 중 지금도 정부 제품 목록에 남아 있는 것은 10개 중 1~2개뿐이고, 회사가 아무것도 보고하지 않은 경우의 ${R0(L.closure.k3.abs.closed)}%는 회사가 문을 닫은 경우였습니다. 다만 이름을 바꿔 새 번호로 다시 낸 경우도 있어, 카드의 '민감도·누락' 탭에 범위를 함께 적었습니다.`;
+}
+
+function ezRow(label,v,avg,href,thin,sub){
+ const n=R0(v);
+ return `<${href?'a':'div'} class="ezr${thin?' thin':''}"${href?` href="${href}"`:''} aria-label="${label} 100개 중 ${n}개"><span class="nm">${label}${thin?'<span class="thin-tag">대상 적음</span>':''}</span><span class="eztr"><span class="ezf" style="width:${v}%"></span>${avg!=null?`<span class="ezav" style="left:${avg}%"></span>`:''}</span><span class="ezlb">100개 중 <b>${n}</b>개${sub?`<span class="vs">${sub}</span>`:''}</span></${href?'a':'div'}>`;
+}
+function avgWord(v,avg){const g=v-avg;return Math.abs(g)<3?'평균과 비슷':g<0?`평균보다 ${R0(-g)}개 적음`:`평균보다 ${R0(g)}개 많음`}
+function ezHome(){
+ let h='',g='';
+ D.forEach(d=>{if(d.g!==g){g=d.g;h+=`<div class="grp">${g}</div>`}const c=K(d.k.k3);if(!c)return;h+=ezRow(d.t==='간편조리세트'?'밀키트':nm(d.t),c.prod,BASE,'#type-'+SLUG[d.t],c.n<100,avgWord(c.prod,BASE))});
+ $('#ez').innerHTML=h;
+}
+function ezType(d){
+ const A={k1:KW.ALL.k1.prod,k3:KW.ALL.k3.prod,k5:KW.ALL.k5&&KW.ALL.k5.prod};
+ let h='';
+ [['k1','1년 뒤'],['k2','2년 뒤'],['k3','3년 뒤']].forEach(([k,l])=>{const c=K(d.k[k]);if(c)h+=ezRow(l,c.prod,A[k]??null,null,false,A[k]!=null?avgWord(c.prod,A[k]):'평균 값 없음')});
+ const v5=d.k5raw;
+ if(v5&&!v5.suppressed)h+=ezRow('5년 뒤',v5.prod,A.k5,null,v5.n<100,v5.n<100?`대상 ${fmt(v5.n)}개라 흔들림이 큼`:(A.k5!=null?avgWord(v5.prod,A.k5):''));
+ $('#tez').innerHTML=h;
+ const c=K(d.k.k3);
+ $('#teznote').textContent=c?`3년 뒤 값은 첫 생산 2017~2022년 번호 ${fmt(c.n)}개(업체 ${fmt(c.firms)}곳)로 계산했습니다. 5년 뒤는 2017~2020년 번호만 씁니다.`:'';
+}
+function renderType(slug,keep){
+ const d=BYSLUG[slug]||BYSLUG.mealkit;store.set('dabom-type',SLUG[d.t]);curSlug=SLUG[d.t];
+ const k1=K(d.k.k1),k2=K(d.k.k2),k3=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
+ $('#tname').textContent=d.t==='간편조리세트'?'밀키트(간편조리세트)':d.t;$('#tgroup').textContent=d.g;
+ ezType(d);
+ $('#tplain').innerHTML=`${k3?pict(k3.prod):''}<div><span class="tag">쉽게 말하면</span>${plainSay(d)}<p class="warn">판매량이 아니라 공장에서 만든 기록입니다. 제품 하나의 앞날을 맞히는 숫자도 아닙니다. <a href="#read">읽는 법 보기</a></p></div>`;
+ $('#tsel').innerHTML=D.map(x=>`<option value="${SLUG[x.t]}"${x===d?' selected':''}>${x.t==='간편조리세트'?'밀키트':nm(x.t)}</option>`).join('');
+ const pr=k=>k==='up'?ttab==='sens':(ttab==='cohort'&&tsel===k);
+ const kb=(k,inner)=>`<button type="button" class="card kpi" data-sel="${k}" aria-pressed="${pr(k)}">${inner}</button>`;
+ const upVal=u?u.upper_listed:k3.upper;
+ const upLabel=u?'3년 뒤 목록 반영 상한':'3년 뒤 누락 처리 상한';
+ const upFoot=u?`<span>단순 상한<b>${f1(k3.upper)}%</b></span><span>번호·업체 없음<b>${f1(u.gap)}%</b></span>`:`<span>번호만 없음<b>${f1(k3.same+k3.oth)}%</b></span><span>업체 보고 없음<b>${f1(k3.abs)}%</b></span>`;
+ $('#tkpis').innerHTML=kb('k3',`<span class="l">${ic('clock')}3년 뒤 생산 확인율</span><span class="v num">${tk(k3.prod,1)}<small>%</small></span><div class="prog" data-tip="빨간 점선: 전체 식품 ${BASE}%"><span style="width:${k3.prod}%"></span><em style="left:${BASE}%"></em></div><div class="foot"><span>95% 구간<b>${f1(k3.lo)}~${f1(k3.hi)}%</b></span><span>기준선과 차이<b class="${dc(k3.prod-BASE)}">${sg(k3.prod-BASE)}%p</b></span></div>`)
+  +[[k1,1],[k2,2]].map(([v,i])=>kb('k'+i,`<span class="l">${ic('range')}${i}년 뒤 생산 확인율</span><span class="v num">${tk(v.prod,1)}<small>%</small></span><div class="prog"><span style="width:${v.prod}%"></span></div><div class="foot"><span>대상<b>${fmt(v.n)}</b></span><span>연속 생산률<b>${f1(v.cont)}%</b></span></div>`)).join('')
+  +kb('up',`<span class="l">${ic('layers')}${upLabel}</span><span class="v num">${tk(upVal,1)}<small>%</small></span><div class="prog" data-tip="진한 부분: 관측 확인율(${f1(k3.prod)}%), 중간: 목록 반영 상한(${f1(upVal)}%), 옅은 부분: 단순 상한(${f1(k3.upper)}%)"><span style="width:${k3.upper}%;background:var(--s-oth)"></span><span style="width:${upVal}%;background:var(--s-same)"></span><span style="width:${k3.prod}%"></span></div><div class="foot">${upFoot}</div>`);
+ $$('#tkpis button').forEach(b=>b.onclick=()=>{const k=b.dataset.sel;if(k==='up')ttab='sens';else{tsel=k;ttab='cohort'}store.set('dabom-ttab',ttab);renderType(SLUG[d.t],true);$('#ttabs').scrollIntoView({behavior:STILL?'auto':'smooth',block:'nearest'})});
+ $('#ttabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" type="button" data-k="${k}" aria-selected="${k===ttab}">${n}</button>`).join('');
+ $$('#ttabs button').forEach(b=>b.onclick=()=>{ttab=b.dataset.k;store.set('dabom-ttab',ttab);renderType(SLUG[d.t],true)});
+ $('#tpanel').innerHTML=tpanel(d);
+ if(!keep)tick($('#tkpis'));
+}
+
+// ── 비교 (라벨 겹침 방지 포함)
+['#ca','#cb'].forEach(s=>{D.forEach(d=>{const o=el('option',d.t==='간편조리세트'?'간편조리세트(밀키트)':d.t);o.value=SLUG[d.t];$(s).append(o)});$(s).onchange=()=>{location.hash=`compare-${$('#ca').value}--${$('#cb').value}`}});
+function renderCompare(arg){
+ const [a,b]=(arg||'').split('--');
+ const A=BYSLUG[a]||BYSLUG.mealkit,Bt=BYSLUG[b]&&BYSLUG[b]!==A?BYSLUG[b]:(A===BYSLUG.sundae?BYSLUG.mealkit:BYSLUG.sundae);
+ $('#ca').value=SLUG[A.t];$('#cb').value=SLUG[Bt.t];const cols=['--s-prod','--up'];
+ const W=480,H=270,L=44,R=136,T=18,Bm=34,x=k=>L+k*(W-L-R)/3,y=v=>T+(100-v)*(H-T-Bm)/100;
+ let s=[0,25,50,75,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end">${v}%</text>`).join('');
+ s+=['첫 생산','1년 뒤','2년 뒤','3년 뒤'].map((t,k)=>`<text x="${x(k)}" y="${H-10}" font-size="11.5" text-anchor="middle">${t}</text>`).join('');
+ const endY=[y(K(A.k.k3).prod),y(K(Bt.k.k3).prod)];
+ if(Math.abs(endY[0]-endY[1])<18){
+  const mid=(endY[0]+endY[1])/2;
+  if(endY[0]<=endY[1]){endY[0]=mid-10;endY[1]=mid+10}else{endY[0]=mid+10;endY[1]=mid-10}
+ }
+ [A,Bt].forEach((d,j)=>{
+  const pts=[[0,100],...['k1','k2','k3'].map((k,i)=>[i+1,K(d.k[k]).prod])],c=`var(${cols[j]})`,off=j?4:-4;
+  ['k1','k2','k3'].forEach((k,i)=>{const v=K(d.k[k]);s+=`<line x1="${x(i+1)+off}" x2="${x(i+1)+off}" y1="${y(v.hi)}" y2="${y(v.lo)}" stroke="${c}" stroke-width="2" opacity=".48"/>`});
+  s+=`<polyline points="${pts.map(([k,v])=>`${x(k)},${y(v)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/>`+pts.map(([k,v])=>`<circle cx="${x(k)}" cy="${y(v)}" r="4.5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+  s+=`<text x="${x(3)+12}" y="${endY[j]+4}" font-size="12.5" font-weight="700" style="fill:${c}">${nm(d.t)} ${f1(pts[3][1])}%</text>`;
+ });
+ $('#cmpchart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${A.t}와 ${Bt.t}의 생산 확인율 곡선" style="width:100%;height:auto">${s}</svg>`;
+ const a3=K(A.k.k3),b3=K(Bt.k.k3),over=!(a3.hi<b3.lo||b3.hi<a3.lo),last=d=>d.ns[d.ns.length-1],mk=d=>d.mk[d.mk.length-1];
+ $('#cmpnote').innerHTML=`3년 뒤 생산 확인율은 <b>${nm(A.t)} ${f1(a3.prod)}%</b>(대상 ${fmt(a3.n)}), <b>${nm(Bt.t)} ${f1(b3.prod)}%</b>(대상 ${fmt(b3.n)})입니다. 두 유형의 95% 구간이 ${over?'<b>겹칩니다</b>. 이 자료만으로 차이를 단정하기 어렵습니다.':'<b>겹치지 않습니다</b>.'}${a3.n<100||b3.n<100?' 대상이 100개 미만인 유형이 있어 값이 흔들릴 수 있습니다.':''}`;
+ const uOf=d=>AGG.linkage&&AGG.linkage.V5.upper_k3[d.t]?f1(AGG.linkage.V5.upper_k3[d.t].upper_listed)+'%':'·';
+ const rows=[['번호 수',d=>fmt(d.nos)],['1년 뒤',d=>f1(K(d.k.k1).prod)+'%'],['2년 뒤',d=>f1(K(d.k.k2).prod)+'%'],['3년 뒤',d=>f1(K(d.k.k3).prod)+'%'],['3년 뒤 95% 구간',d=>f1(K(d.k.k3).lo)+'~'+f1(K(d.k.k3).hi)+'%'],['3년 뒤 목록 반영 상한',uOf],['3년 뒤 연속 생산률',d=>f1(K(d.k.k3).cont)+'%'],['3년 뒤 대상 번호',d=>fmt(K(d.k.k3).n)],['3년 뒤 업체 수',d=>fmt(K(d.k.k3).firms)],['3년 뒤 업체 보고 없음',d=>f1(K(d.k.k3).abs)+'%'],[`${last(A)[0]}년 새 번호 비중`,d=>f1(last(d)[2])+'%'],[`${mk(A)[0]}년 생산액(억 원)`,d=>fmt(mk(d)[1])],[`${mk(A)[0]}년 국내판매액(억 원)`,d=>fmt(mk(d)[2])]];
+ $('#cmpt').innerHTML=`<tr><th>항목</th><th style="color:var(--s-prod)">${nm(A.t)}</th><th style="color:var(--up)">${nm(Bt.t)}</th></tr>`+rows.map(([l,f])=>`<tr><td>${l}</td><td>${f(A)}</td><td>${f(Bt)}</td></tr>`).join('');
+}
+
+// ── 키워드 표
+(function(){
+ const ys=[2017,2018,2019,2020,2021,2022,2023,2024,2025];
+ let h=`<tr><th>제품명에 붙은 말</th><th>번호</th><th class="l">새 번호 수(2017→2025)</th><th>2017</th><th>2025</th><th>1년 뒤</th><th>3년 뒤</th><th class="l">많이 쓰인 유형</th></tr>`;
+ Object.entries(KW).forEach(([g,v])=>{
+  const mx=Math.max(...v.bf),bw=11;
+  const sv=`<svg viewBox="0 0 ${ys.length*bw} 26" style="width:${ys.length*bw}px;height:26px" role="img" aria-label="연도별 새 번호 수">${v.bf.map((n,i)=>`<rect x="${i*bw}" y="${26-Math.max(n/mx*24,1)}" width="${bw-2}" height="${Math.max(n/mx*24,1)}" rx="1.5" fill="var(${g==='ALL'?'--s-zero':'--s-prod'})"/>`).join('')}</svg>`;
+  h+=`<tr><td>${g==='ALL'?'<b>전체 식품(기준선)</b>':g}</td><td>${fmt(v.n)}</td><td style="text-align:left">${sv}</td><td>${fmt(v.bf[0])}</td><td>${fmt(v.bf[8])}</td><td>${v.k1.prod==null?'·':f1(v.k1.prod)+'%'}</td><td>${v.k3.n>=100?f1(v.k3.prod)+'%':'대상 부족'}</td><td style="text-align:left">${(v.tt||[]).join(', ')||'·'}</td></tr>`;
+ });
+ $('#kwt').innerHTML=h;
+})();
+
+// ── 내보내기 (CSV + 상담·보고서용 요약)
+(function(){
+ const rows=[['식품유형','번호수','대상(1년)','확인율1년','대상(2년)','확인율2년','대상(3년)','확인율3년','3년_구간하한','3년_구간상한','3년_업체수','3년_연속생산률','3년_생산량0','3년_번호만없음_같은유형','3년_번호만없음_다른유형','3년_업체보고없음','3년_누락처리상한','3년_목록반영상한','5년_확인율','집계일']];
+ D.forEach(d=>{
+  const a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3);
+  const ul=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t]?AGG.linkage.V5.upper_k3[d.t].upper_listed:'';
+  const k5=d.k5raw&&!d.k5raw.suppressed?d.k5raw.prod:'';
+  rows.push([d.t,d.nos,a.n,a.prod,b.n,b.prod,c.n,c.prod,c.lo,c.hi,c.firms,c.cont,c.zero,c.same,c.oth,c.abs,c.upper,ul,k5,AGG.meta.build]);
+ });
+ $('#csv').value=rows.map(r=>r.map(v=>v==null?'':v).join(',')).join('\n')+'\n# 출처: 식품안전나라 식품·식품첨가물 생산실적 보고 현황(2016~2025), 한국식품산업클러스터진흥원 품목제조보고 목록(2026-11-24). 생산 확인은 판매 성과나 단종의 증거가 아님.';
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#csv').value);$('#cpm').textContent='복사했습니다'}catch(e){$('#csv').select();$('#cpm').textContent='선택했습니다. Ctrl+C로 복사하세요'}};
+
+ D.forEach(d=>{const o=el('option',d.t==='간편조리세트'?'밀키트(간편조리세트)':d.t);o.value=SLUG[d.t];$('#exsel').append(o)});
+ $('#exsel').value='mealkit';
+ function buildSum(){
+  const d=BYSLUG[$('#exsel').value]||BYSLUG.mealkit,a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t],mk=d.mk[d.mk.length-1];
+  const lines=[
+   `[${d.t} 생산 지속 카드 요약 · 집계 ${AGG.meta.build}]`,
+   `• 생산 확인율: 첫 생산 1년 뒤 ${f1(a.prod)}%(대상 ${fmt(a.n)}개), 2년 뒤 ${f1(b.prod)}%, 3년 뒤 ${f1(c.prod)}%(대상 ${fmt(c.n)}개, 업체 ${fmt(c.firms)}곳, 95% 구간 ${c.lo}~${c.hi}%)`,
+   `• 비교 기준: 전체 식품 3년 뒤 기준선 ${BASE}% · 3년 뒤 목록 반영 상한 ${u?f1(u.upper_listed)+'%':'-'}(단순 상한 ${f1(c.upper)}%)`,
+   `• 시장 흐름(${mk[0]}년 통계 책자): 생산액 ${fmt(mk[1])}억 원, 국내판매액 ${fmt(mk[2])}억 원, 생산량 ${fmt(mk[3])}톤`,
+   `• 주의: 생산 확인은 판매 성과나 단종의 증거가 아니며, 개별 제품의 앞날을 예측하거나 추천하지 않습니다.`
+  ];
+  $('#sumTxt').value=lines.join('\n');
+ }
+ $('#exsel').onchange=buildSum;buildSum();
+ $('#cpSum').onclick=async()=>{try{await navigator.clipboard.writeText($('#sumTxt').value);$('#cpSumMsg').textContent='복사했습니다'}catch(e){$('#sumTxt').select();$('#cpSumMsg').textContent='선택했습니다. Ctrl+C로 복사하세요'}};
+})();
+
+// ── 식품정보24 연계 시안 (L1·L2)
+(function(){
+ D.forEach(d=>{const o=el('option',d.t==='간편조리세트'?'밀키트':nm(d.t));o.value=SLUG[d.t];$('#f24sel').append(o)});
+ $('#f24sel').value='mealkit';
+ function drawF24(){
+  const d=BYSLUG[$('#f24sel').value]||BYSLUG.mealkit,a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),mk=d.mk[d.mk.length-1],u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
+  $('#f24map').textContent=`검색어 → 식품유형 「${d.t}」에 대응`;
+  const row=(lbl,v,base)=>`<div class="f24-bar-row"><span>${lbl}</span><span class="trk"><span class="b3" style="width:${v.prod}%"></span>${base!=null?`<span class="base" style="left:${base}%"></span>`:''}</span><span class="num"><b>${f1(v.prod)}%</b> <span class="faint sm">대상 ${fmt(v.n)}</span></span></div>`;
+  $('#f24grid').innerHTML=`
+   <div class="f24-panel">
+    <h3>이 유형의 새 제품 번호는 몇 해 뒤에도 생산될까요?</h3>
+    <p style="font-size:14.5px;line-height:1.55"><b>${d.t}</b>의 새 제품 번호 중 3년 뒤에도 생산된 비율 <strong style="color:var(--accent);font-family:var(--fd);font-size:17px">${f1(c.prod)}%</strong> (대상 ${fmt(c.n)}개, 업체 ${fmt(c.firms)}곳${u?`, 목록 반영 상한 ${f1(u.upper_listed)}%`:''})</p>
+    <div class="stack" style="gap:9px">${row('1년 뒤',a,KW.ALL.k1.prod)}${row('2년 뒤',b,null)}${row('3년 뒤',c,KW.ALL.k3.prod)}</div>
+    <p class="sub sm"><span style="color:var(--up);font-weight:700">|</span> 전체 식품 기준선(1년 뒤 ${KW.ALL.k1.prod}%, 3년 뒤 ${KW.ALL.k3.prod}%)</p>
+    <div class="f24-caveat">생산 확인은 판매 성과나 단종의 증거가 아닙니다. 행이 없는 해는 보고 누락·번호 교체일 수도 있습니다.</div>
+   </div>
+   <div class="f24-panel">
+    <h3>시장 흐름 (통계 책자 ${mk[0]}년)</h3>
+    <div class="f24-mk">
+     <div><span class="sub">생산액</span><b>${fmt(mk[1])}억 원</b></div>
+     <div><span class="sub">국내판매액</span><b>${fmt(mk[2])}억 원</b></div>
+     <div><span class="sub">생산량</span><b>${fmt(mk[3])}톤</b></div>
+    </div>
+    <div class="stack" style="gap:8px;margin-top:auto">
+     <a class="btn g" href="#type-${SLUG[d.t]}">유형 카드에서 자세히 보기 →</a>
+     <a class="btn g" href="https://www.foodpolis.kr/fbip" target="_blank" rel="noopener">원료·제조사 찾기(푸드e음) →</a>
+    </div>
+   </div>`;
+ }
+ $('#f24sel').onchange=drawF24;drawF24();
+ function showL2(q){$('#l2out').textContent=JSON.stringify({query:q,response:respond(q)},null,2)}
+ $$('[data-l2q]').forEach(b=>b.onclick=()=>showL2(b.dataset.l2q));
+ showL2('밀키트는 3년 뒤에 얼마나 남나?');
+})();
+
+// ── 자료·검증 (V1~V8 + 진흥원 요약 + 실시간 V7 자동 점검)
+(function(){
+ const v2=VAL.V2||{},v3=VAL.V3||{},LK=AGG.linkage;
+ $('#v1sum').textContent=`일치 ${V1same}/${V1.length}칸 · 5% 이상 ${V1big.length}칸`;
+ if(LK){
+  const mkU=LK.V5.upper_k3['간편조리세트'];
+  $('#lkcards').innerHTML=[
+   {k:'품목 목록 연결률(V5)',v:`${f1(LK.V5.all.linked)}%`,d:`대상 ${fmt(LK.V5.all.n)}개 중 현재 목록 존재 · 대분류 일치 ${f1(LK.V5.coarse_match)}%`},
+   {k:'폐업 업체 비중(V4)',v:`${f1(LK.closure.k3.abs.closed)}%`,d:`3년 뒤 '업체 보고 없음' 번호 중 해당 연도까지 폐업한 업체`},
+   {k:'밀키트 범위 축소',v:`11.8~${f1(mkU.upper_listed)}%`,d:`단순 상한 79.0% → 품목 목록 반영 상한 ${f1(mkU.upper_listed)}%로 축소`},
+   {k:'허가-첫 생산 일치',v:`${f1(LK.first_year.within1)}%`,d:`허가 연도와 첫 생산 연도 차이 1년 이내(같은 해 ${f1(LK.first_year.lag['같은 해'])}%)`}
+  ].map(x=>`<div class="lkbox"><span class="k">${x.k}</span><span class="v">${x.v}</span><span class="d">${x.d}</span></div>`).join('');
+ }
+
+ // V7 자동 점검 먼저 계산해 검증 표 상태에 정확히 반영
+ const rowsK=D.flatMap(d=>['k1','k2','k3'].map(k=>({d,k,v:K(d.k[k])})));
+ const sumOk=rowsK.filter(r=>Math.abs(ST.reduce((s,[k])=>s+r.v[k],0)-100)<=0.3).length;
+ const ciOk=rowsK.filter(r=>r.v.lo<=r.v.prod&&r.v.prod<=r.v.hi).length;
+ const decOk=D.filter(d=>d.k.k1[0]>=d.k.k2[0]&&d.k.k2[0]>=d.k.k3[0]).length;
+ const rs=$$('#lad .row'),scrOk=rs.filter(r=>+r.dataset.v3===D[+r.dataset.i].k.k3[2]).length;
+ const csv=$('#csv').value,csvOk=D.filter(d=>csv.includes(`${d.t},${d.nos},`)&&csv.includes(`,${d.k.k3[0]},${d.k.k3[2]},`)).length;
+ const v7Pass=sumOk===rowsK.length&&ciOk===rowsK.length&&decOk===D.length&&scrOk===D.length&&csvOk===D.length;
+
+ const items=[
+  ['상태 구성비 합이 100%(±0.3)',sumOk,rowsK.length],
+  ['점추정이 95% 구간 안',ciOk,rowsK.length],
+  ['대상 수가 1→2→3년으로 줄어듦',decOk,D.length],
+  ['화면 3년 뒤 값 = 공개 집계',scrOk,D.length],
+  ['내보내기 CSV 값 = 공개 집계',csvOk,D.length],
+  ['통계 책자와 합계 일치(1톤 이하)',V1same,V1.length]
+ ];
+ $('#chk').innerHTML=items.map(([l,a,b])=>`<span class="d" style="background:var(${a===b?'--ok':'--warn'})"></span><span>${l}</span><span class="s">${a}/${b}</span>`).join('');
+
+ const rows=[
+  ['V1 합계 대조','번호별 생산량 합계를 통계 책자와 비교(2023~2025년 45칸)',`일치 ${V1same}/${V1.length}칸, 5% 이상 ${V1big.length}칸(${V1big.map(c=>nm(c.t)+' '+c.y).join(', ')}). 원인 추정: 업체 한 곳의 2023년 보고가 책자에 빠짐(원자료가 더 큼, 지표 계산에는 영향 없음)`,'완료'],
+  ['V2 수집 완전성','행 수, 결측, 번호·연도·유형 중복',`${fmt(v2.rows)}행(식품안전나라 표기와 같음). 번호 결측 ${fmt(v2.missing_report_no)}행, 생산량 결측 ${fmt(v2.missing_qty)}행 제외. 중복 ${fmt(v2.dup_rows_no_year_type)}행 합산(생산량 다른 묶음 ${fmt(v2.dup_groups_with_diff_qty)}개)`,'완료'],
+  ['V3 상태 전이','생산→0→생산, 생산→행 없음→생산',`대상 ${fmt(v3.numbers)}개 중 ${fmt(v3.prod_zero_prod)}개(${v3.prod_zero_prod_pct}%), ${fmt(v3.prod_absent_prod)}개(${v3.prod_absent_prod_pct}%)`,'완료'],
+  ['V4 누락 처리','행 없음을 모두 생산으로 볼 때의 값',LK?`유형 카드의 상한과 민감도 표. 진흥원 자료로 좁힘: 3년 뒤 '업체 보고 없음'의 ${f1(LK.closure.k3.abs.closed)}%는 폐업 업체, '행 없음' 중 목록 잔존 번호만 생산으로 보면 전체 ${f1(LK.V5.upper_k3.all.upper_listed)}%(관측 ${f1(LK.V5.upper_k3.all.prod)}%)`:'유형 카드의 누락 처리 상한과 민감도 표','완료'],
+  ['V5 보고 연결률','품목제조보고와 이어지는 비율',LK?`대상 ${fmt(LK.V5.all.n)}개 중 ${f1(LK.V5.all.linked)}%가 현재 목록에 있음(대분류 일치 ${f1(LK.V5.coarse_match)}%). 2025년 생산 ${f1(LK.V5.by_last['2025'].linked)}%, 2021년 이전 중단 ${f1(LK.V5.by_last['2021 이전'].linked)}%. 허가-첫 생산 1년 이내 ${f1(LK.first_year.within1)}%`:'자료 대기','완료'],
+  ['V6 독립 재계산','다른 팀원이 절차서만 보고 한 유형 재계산','재현·검증 절차서(docs/procedure.md) 작성 완료, 독립 재계산 미수행','미완료'],
+  ['V7 화면 수치 대조','화면·내보내기 파일 vs 집계',v7Pass?'실시간 자동 점검 통과 (불일치 0건)':'불일치 점검 필요',v7Pass?'완료':'진행'],
+  ['V8 전문가 검토','지도교수 서면 자문(지표·결과물 검토)','서면 자문 안건서 작성·요청(회신 대기, 미완료)','미완료']
+ ];
+ $('#vrec').innerHTML='<tr><th>항목</th><th class="l">내용</th><th class="l">결과</th><th>상태</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="wrap">${r[1]}</td><td class="wrap">${r[2]}</td><td class="${r[3]==='완료'?'good':r[3]==='대기'?'bad':''}">${r[3]}</td></tr>`).join('');
+
+ $('#q2t').innerHTML='<tr><th>시점</th><th>기존 업체 번호</th><th>신규 업체 번호</th><th>차이(%p)</th><th>95% 구간</th><th>보정 유의확률</th><th>같은 방향 첫 생산 연도</th><th>판정</th></tr>'+Q2.map(x=>`<tr><td>${x.k}년 뒤</td><td>${f1(x.inc_rate)}% (${fmt(x.inc_n)})</td><td>${f1(x.new_rate)}% (${fmt(x.new_n)})</td><td>${x.diff>0?'+':''}${x.diff}</td><td>${x.lo}~${x.hi}</td><td>${x.p_holm6.toFixed(3)}</td><td>${x.cohorts_same_sign}/${x.cohorts}</td><td>${x.verdict}</td></tr>`).join('');
+ $('#q2note').textContent='주비교 Q3(국내판매액이 50% 넘게 늘던 해에 시작한 번호)는 2016~2022년 유형별 국내판매액 표가 확보되지 않아 보류했습니다. 첫 생산 2017년 번호는 이전 관측이 2016년 한 해뿐이라 기존 업체가 적게 잡힐 수 있습니다.';
+ let h='<tr><th>식품유형</th>'+[2023,2024,2025].map(y=>`<th>${y} 번호 합계</th><th>책자</th><th>차이</th>`).join('')+'</tr>';
+ D.forEach(d=>{h+=`<tr><td>${nm(d.t)}</td>`+d.v1.map(r=>{const same=Math.abs(r[1]-r[2])<=1,big=Math.abs(r[3])>=5;return `<td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td class="${big?'bad':same?'good':''}">${same?'일치':(r[3]>0?'+':'')+r[3]+'%'}</td>`}).join('')+'</tr>'});
+ $('#v1t').innerHTML=h;
+})();
+
+// ── 화면 전환 (흐름 4단계 + 참고 2종)
+const PAGES=[
+ ['home','home','ask','1-1 물어보기'],['overview','home','ask','1-2 한눈에 보기'],
+ ['type','type','type','2-1 요약'],['detail','type','type','2-2 자세히'],
+ ['compare','compare','cmp',''],['export','export','take',''],
+ ['data','data','proof','검증'],['charts','data','proof','그래프'],['tables','data','proof','대조표'],['linkage','data','proof','식품정보24 연계'],['keywords','keywords','proof','제품명 키워드'],['source','data','proof','출처'],
+ ['guide','guide','about','만든 것'],['read','guide','about','읽는 법'],['use','guide','about','쓰는 법'],['faq','guide','about','용어·질문']
+];
+const FLOW=['home','overview','type','detail','compare','export'];
+const LABEL={home:'질문하기',overview:'음식별로 한눈에 보기',type:'음식별 결과 요약',detail:'자세한 분석',compare:'두 음식 비교',export:'표로 가져가기'};
+let curView='',curSlug=store.get('dabom-type')||'mealkit';
+function pageHref(k,slug){return k==='type'||k==='detail'?`#${k}-${slug||curSlug}`:'#'+k}
+function route(){
+ const h=(location.hash||'#home').slice(1);let key=h,arg='';
+ const m=h.match(/^(type|detail)-(.+)$/);
+ if(m){key=m[1];arg=m[2];if(BYSLUG[arg])curSlug=arg}
+ else if(h.startsWith('compare')){key='compare';arg=h.slice(8)}
+ let P=PAGES.find(p=>p[0]===key);if(!P){P=PAGES[0];key='home'}
+ const [,v,g]=P;
+ $$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+v);
+ $$('#v-'+v+' [data-sub]').forEach(e=>e.hidden=e.dataset.sub!==key);
+ $$('#nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
+ $('#nav a[data-g="type"]').href=pageHref('type');
+ const subs=PAGES.filter(p=>p[2]===g&&p[3]);
+ $('#subnav').innerHTML=subs.length>1?subs.map(p=>`<a href="${pageHref(p[0])}" aria-current="${p[0]===key?'page':'false'}">${p[3]}</a>`).join(''):'';
+ if(v==='type')renderType(arg||curSlug);
+ if(v==='compare')renderCompare(arg);
+ if(key==='charts'&&curView!=='charts')tick($('#kpis'));
+ const fi=FLOW.indexOf(key);let nx='';
+ if(fi>=0){
+  const n=FLOW[fi+1],b=FLOW[fi-1];
+  nx=(b?`<a class="btn g back" href="${pageHref(b)}">← ${LABEL[b]}</a>`:'')+(n?`<a class="btn big" href="${pageHref(n)}">다음: ${LABEL[n]} →</a>`:`<a class="btn big" href="#data">숫자 근거 확인하기 →</a>`);
+ }else{
+  const i=subs.findIndex(p=>p[0]===key),n=subs[i+1];
+  nx=`<a class="btn g back" href="#home">← 질문하기로</a>`+(n?`<a class="btn big" href="${pageHref(n[0])}">다음: ${n[3]} →</a>`:'');
+ }
+ $('#nextbar').innerHTML=nx;
+ if(curView!==key||v==='type')scrollTo(0,0);
+ curView=key;
+}
+$('#tsel').onchange=e=>{location.hash=(curView==='detail'?'detail-':'type-')+e.target.value};
+$('#basen').textContent=R0(BASE);
+ezHome();renderGuide();
+addEventListener('hashchange',route);
+route();
+</script>
+</body>
+</html>
