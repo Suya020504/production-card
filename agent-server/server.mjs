@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runProductionAgent, getModelChain } from './lib/agent.mjs';
+import reportHandler from './api/report.js';
 import respondHandler from './api/respond.js';
 import cardHandler from './api/card.js';
 import healthHandler from './api/health.js';
@@ -70,6 +71,15 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && url.pathname === '/api/card') {
     return cardHandler(shimReq, shimRes);
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/report') {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    try { shimReq.body = JSON.parse(body || '{}'); } catch { shimReq.body = {}; }
+    shimReq.headers = req.headers;
+    shimReq.socket = req.socket;
+    return reportHandler(shimReq, shimRes);
   }
 
   if (req.method === 'POST' && url.pathname === '/api/agent') {

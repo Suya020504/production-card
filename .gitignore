@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.*.local
+.vercel/
+node_modules/
+agent-server/node_modules/
+agent-server/.vercel/
+agent-server/.env.local
+agent-server/.gitignore
+agent-server/public/
+agent-server/package-lock.json
+*.xlsx
+*.xls
+*.hwp
+.DS_Store
+Thumbs.db

@@ -17,6 +17,7 @@ export default function handler(req, res) {
     },
     endpoints: {
       agent: 'POST /api/agent',
+      structured_report: 'POST /api/report',
       food24_l2_chatbot: 'GET /api/respond?q=밀키트는 3년 뒤에 얼마나 남나?',
       cards_rest_api: 'GET /api/card?type=mealkit',
       health: 'GET /api/health',

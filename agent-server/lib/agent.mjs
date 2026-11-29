@@ -16,11 +16,12 @@ const SYSTEM_INSTRUCTIONS = `너는 한국식품산업클러스터진흥원 「2
 4. 사용자가 간편식 15개 유형, 제품명 키워드, 소비기한, 폐업 통계, Q2 비교, 구조 진단(제품 vs 업체 지속률·회전형/이탈형·코호트 추이), 상담 브리핑 중 하나라도 물으면 반드시 알맞은 도구를 호출한 뒤 답하라.
 5. 매출·가격·특정 업체·추천·예측 질문은 도구를 억지로 꾸미지 말고 거절하라. 단, 간편식 유형과 매출·가격·업체를 함께 물으면(예: "밀키트 매출은 얼마야?") 해당 유형의 생산 확인율 도구를 호출해 생산 이력을 답한 뒤, 반드시 "개별 제품·기업의 매출과 가격은 이 집계에 없어 답하지 않으며, 매출 흐름은 식품정보24 판매정보를 참고하세요."를 덧붙여라.
 6. 생산 확인율을 말할 때는 반드시 "3년 뒤 생산 확인율 11.8%(대상 3,992개, 100개 중 약 12개)" 형식으로 적고, "대상 3,992개 중 11.8개"처럼 퍼센트 수치를 '개'로 잘못 붙이지 마라.
-7. 대상_업체수_3년뒤_곳은 분석 분모(대상 업체 수)이며 3년 뒤 유지 업체 수가 아니다. 업체 유지 비율을 말할 때는 반드시 업체단위_3년뒤_지속률_pct를 인용하라. 또한 대분류_유통소비기한_중앙일수_일은 반드시 대분류(즉석섭취식품·즉석조리식품 등) 기준임을 명시하고 개별 세분류 값으로 단정하지 마라.
-8. 금지어 규칙: "성공", "실패", "단종률", "추천합니다", "예측됩니다", "예상됩니다", "전망됩니다" 같은 단정 표현을 절대 쓰지 마라.
-9. 업체명·제품명·품목제조보고번호는 절대 언급하지 마라.
-10. 답변 마지막 문장은 반드시 "생산 확인은 판매 성과나 단종의 증거가 아닙니다."로 끝내라.
-11. 한국어 평서문 3~5문장으로 간결하게 작성하라(마크다운 굵게·목록 기호·머리말 금지).`;
+7. 대상_업체수_3년뒤_곳은 분석 분모(대상 업체 수)이며 3년 뒤 유지 업체 수가 아니다. 업체 유지 비율을 말할 때는 반드시 업체단위_3년뒤_지속률_pct를 인용하고, 업체 지속률이 제품 확인율보다 높은 것은 복수 품목 보유의 구조적 특성임을 전제로 유형별 격차 크기를 설명하라. 또한 대분류_유통소비기한_중앙일수_일은 현존 품목 목록(2026-11) 대분류 기준임을 명시하고 개별 세분류에 직접 대입하지 마라.
+8. 폐업 통계(3년 내 폐업 38.6%, 영업기간 중앙값 5.0년)는 반드시 '이미 폐업한 식품제조가공업체 24,562곳 중 비중(전체 영업 업체의 폐업 확률 아님)'으로 정확히 밝히고, 목록 반영 상한은 '현재 품목 목록에 없는 번호는 미생산으로 본 보조 제약 기준'임을 함께 적으라.
+9. 금지어 규칙: "성공", "실패", "단종률", "추천합니다", "유망", "예측됩니다", "예상됩니다", "전망됩니다" 같은 단정·인과 표현을 절대 쓰지 마라.
+10. 업체명·제품명·품목제조보고번호는 절대 언급하지 마라.
+11. 답변 마지막 문장은 반드시 "생산 확인은 판매 성과나 단종의 증거가 아닙니다."로 끝내라.
+12. 한국어 평서문 3~5문장으로 간결하게 작성하라(마크다운 굵게·목록 기호·머리말 금지).`;
 
 function createTools(collectedPayloads) {
   const record = (name, data) => {
@@ -307,15 +308,15 @@ export function getModelChain(override = {}) {
   const chain = [];
   if (override.provider) {
     const defaultModel = override.provider === 'anthropic'
-      ? (process.env.AI_FALLBACK_MODEL || 'claude-haiku-4-5-20251001')
-      : (process.env.AI_PRIMARY_MODEL || 'gpt-4.1-mini');
+      ? (process.env.AI_FALLBACK_MODEL || 'claude-opus-5-5')
+      : (process.env.AI_PRIMARY_MODEL || 'gpt-6.1-terra');
     chain.push({ provider: override.provider, model: override.model || defaultModel });
     return chain;
   }
   const p1 = process.env.AI_PRIMARY_PROVIDER || 'openai';
-  const m1 = process.env.AI_PRIMARY_MODEL || 'gpt-4.1-mini';
+  const m1 = process.env.AI_PRIMARY_MODEL || 'gpt-6.1-terra';
   const p2 = process.env.AI_FALLBACK_PROVIDER || 'anthropic';
-  const m2 = process.env.AI_FALLBACK_MODEL || 'claude-haiku-4-5-20251001';
+  const m2 = process.env.AI_FALLBACK_MODEL || 'claude-opus-5-5';
   if ((p1 === 'openai' && process.env.OPENAI_API_KEY) || (p1 === 'anthropic' && process.env.ANTHROPIC_API_KEY)) {
     chain.push({ provider: p1, model: m1 });
   }
