@@ -206,7 +206,7 @@ export function collectAllowedNumbers(payloads) {
     }
     if (typeof o === 'number' && Number.isFinite(o)) {
       all.add(o);
-      if (/율|구간|비중|비율|상한|pct|rate|prod|zero|same|oth|abs|cont|lo|hi|upper|linked|closed|within|match|adj|diff|p_holm/i.test(k)) {
+      if (/율|률|구간|비중|비율|상한|pct|rate|prod|zero|same|oth|abs|cont|lo|hi|upper|linked|closed|within|match|adj|diff|p_holm/i.test(k)) {
         rate.add(o);
       } else if (/일수|days|사분위_일|소비기한.*일/i.test(k)) {
         days.add(o);

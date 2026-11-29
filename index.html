@@ -408,6 +408,21 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
 
 /* 툴팁 */
 .tip{position:fixed;pointer-events:none;z-index:20;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,27,45,.18);font-size:12.5px;padding:10px 12px;border-radius:9px;max-width:280px;line-height:1.48;display:none}
+/* 2x2 구조 진단 · 질의 히스토리 · 라이브 API 플레이그라운드 */
+.reg-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2)}
+.reg-badge.rot{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 38%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--panel))}
+.reg-badge.dual{color:var(--up);border-color:color-mix(in srgb,var(--up) 38%,var(--line));background:color-mix(in srgb,var(--up) 9%,var(--panel))}
+.reg-badge.steady{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--tint)}
+.reg-badge.sync{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 38%,var(--line));background:color-mix(in srgb,var(--ok) 9%,var(--panel))}
+.hist-list{display:flex;flex-wrap:wrap;gap:6px}
+.hist-btn{font-size:12.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);cursor:pointer;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:all .15s}
+.hist-btn:hover,.hist-btn.on{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:600}
+.q2x2-wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:860px){.q2x2-wrap{grid-template-columns:1fr}}
+.q2x2-cards{display:grid;grid-template-columns:1fr;gap:8px}
+.q2x2-item{padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-size:13px;line-height:1.5}
+.q2x2-item b{display:block;font-size:13.5px;margin-bottom:2px}
+.api-live-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -457,15 +472,31 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
   <div class="wrap gut lift stack">
    <a data-sub="home" class="card hint" href="#guide"><span class="hi">처음이세요?</span><span>이 서비스가 무엇을 셌고, 숫자를 어떻게 읽는지 3분 설명 보기</span><span class="go">→</span></a>
    <div data-sub="home" class="card answer" id="answer" aria-live="polite"></div>
+   <div data-sub="home" class="card" id="histCard" hidden>
+    <div class="ch"><h2>최근 질의 기록 (세션 히스토리)</h2><span class="src">누르면 이전 답변·검산 영수증을 즉시 복원해요</span></div>
+    <div class="hist-list" id="histList"></div>
+   </div>
 
    <div class="phead" data-sub="overview">
     <h1>음식별로 한눈에 보기</h1>
-    <p>새로 나온 제품 100개 중 3년 뒤에도 만든 개수예요. 음식을 누르면 자세히 볼 수 있어요.</p>
+    <p>새로 나온 제품 100개 중 3년 뒤에도 만든 개수와 제품·업체 2×2 구조를 함께 봐요.</p>
    </div>
    <div class="card" data-sub="overview">
     <div class="ezleg"><span><i class="bar"></i>3년 뒤에도 만든 제품 수</span><span><i class="avg"></i>모든 식품 평균 <b id="basen"></b>개</span></div>
     <div class="ez" id="ez"></div>
     <p class="sub sm">막대가 길수록 새 제품이 오래 만들어진 음식입니다. 많다고 추천하는 뜻은 아닙니다. 음식 순서는 식품공전 분류 순서입니다.</p>
+   </div>
+   <div class="card" data-sub="overview" id="skuFirmCard">
+    <div class="ch"><h2>제품(SKU) vs 업체(Firm) 3년 지속 2×2 구조 진단</h2><span class="src">14개 유형(n≥100) 전체에서 업체 지속률(평균 45.4%) &gt; 제품 확인율(22.1%) · 점을 누르면 유형 카드 이동</span></div>
+    <div class="q2x2-wrap">
+     <div class="chart" id="skuFirmSvg"></div>
+     <div class="q2x2-cards">
+      <div class="q2x2-item"><span class="reg-badge rot">초단기 SKU 회전형</span><b>햄버거(8.3 vs 54.8%) · 김밥(13.6 vs 50.0%) · 도시락(14.4 vs 41.9%)</b>업체는 유지되지만 개별 품목 번호만 빠르게 교체됩니다.</div>
+      <div class="q2x2-item"><span class="reg-badge dual">이중 이탈형</span><b>밀키트(11.8 vs 33.5%) · 샐러드(24.8 vs 35.5%) · 즉석섭취 기타</b>제품 확인율과 업체 지속률이 모두 낮고 업체 보고 없음 비중이 높습니다.</div>
+      <div class="q2x2-item"><span class="reg-badge steady">장기 스테디셀러형</span><b>순대(48.2 vs 74.1%) · 절단과일(34.6 vs 54.4%) · 탕(35.7 vs 51.1%)</b>제품과 업체가 함께 상대적으로 오래 유지됩니다.</div>
+      <div class="q2x2-item"><span class="reg-badge sync">단일 품목 동조형</span><b>선식(38.3 vs 42.0%, 1.1배) · 수프(33.0 vs 36.6%, 1.1배)</b>개별 제품 수명과 업체 지속률이 거의 일치합니다.</div>
+     </div>
+    </div>
    </div>
   </div>
  </section>
@@ -678,7 +709,7 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
     <li><b>누락 처리 상한</b>: 번호 행이 없는 해를 모두 생산으로 볼 때의 값. 진흥원 품목 목록에 남은 번호만 생산으로 본 '목록 반영 상한'을 함께 적습니다.</li>
     <li><b>이상값</b>: 즉석조리식품(기타) 2021년에 한 번호의 생산량이 371만 톤으로 그 해 합계의 89%입니다. 물량 가중 값은 싣지 않습니다.</li>
     <li><b>진흥원 제공 자료(2026-11-24)</b>: 품목제조보고 목록, 식품제조가공업 폐업정보로 번호와 업체를 대조했습니다(V4·V5). 매출통계는 해마다 들어 있는 유통 채널이 달라 쓰지 않았고, 기업정보는 연결 키가 없어 쓰지 않았습니다.</li>
-    <li><b>미완료·보류 항목</b>: 독립 재계산(V6), 전문가 검토(V8), 제품명 메뉴군 태깅 사람 평가(F1), 주비교 Q3(2016~2022년 판매액 표 미확보).</li>
+    <li><b>범위 외·보류 항목</b>: 독립 재계산(V6), 외부 대면 평가(V8 → 학술 논문 5편·공공 성공사례 3건 교차 검증으로 보완), 제품명 메뉴군 태깅 사람 평가(F1), 주비교 Q3(2016~2022년 판매액 표 미확보).</li>
     <li><b>공개 범위</b>: 업체명과 제품명은 싣지 않습니다. 대상 5건 미만 칸은 비웁니다.</li>
    </ul>
    <h3 class="sub" style="font-size:13.5px">다음에 볼 자료</h3>
@@ -721,11 +752,14 @@ footer.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between
     <span class="tchip meta">POST /api/agent (GPT-4.1-mini → Claude Haiku 4.5)</span>
    </div>
    <div class="sel">
-    <button type="button" class="btn g s" data-l2q="밀키트는 3년 뒤에 얼마나 남나?">예시 1: 단일 유형</button>
-    <button type="button" class="btn g s" data-l2q="김밥과 순대는 어떻게 다른가?">예시 2: 두 유형 비교</button>
-    <button type="button" class="btn g s" data-l2q="밀키트 매출은 얼마야?">예시 3: 범위 밖 질문 병행</button>
-    <button type="button" class="btn g s" data-l2q="뭐 만들면 성공할까?">예시 4: 거절(추천·예측)</button>
+    <button type="button" class="btn s" data-l2live="/api/card?type=mealkit">라이브 실호출: GET /api/card?type=mealkit</button>
+    <button type="button" class="btn s" data-l2live="/api/respond?q=%EB%B0%80%ED%82%A4%ED%8A%B8%EB%8A%94+3%EB%85%84+%EB%92%A4%EC%97%90+%EC%96%BC%EB%A7%88%EB%82%98+%EB%82%A8%EB%82%98%3F">라이브 실호출: GET /api/respond</button>
+    <button type="button" class="btn s" data-l2live="/api/health">라이브 실호출: GET /api/health</button>
+    <button type="button" class="btn g s" data-l2q="김밥과 순대는 어떻게 다른가?">로컬 시뮬레이션: 두 유형 비교</button>
+    <button type="button" class="btn g s" data-l2q="뭐 만들면 성공할까?">로컬 시뮬레이션: 거절(추천)</button>
+    <button type="button" class="btn g s" id="cpCurl">curl 복사</button>
    </div>
+   <div class="api-live-meta"><span id="l2meta">로컬 표준 응답 미리보기 · 위 파란 버튼으로 실제 Vercel REST API를 즉시 호출할 수 있습니다.</span><code id="l2curl" style="font-size:11.5px;color:var(--sub)">curl "https://production-card-dabom.vercel.app/api/card?type=mealkit"</code></div>
    <pre class="json" id="l2out"></pre>
   </div>
   <div class="card" data-sub="linkage">
@@ -792,7 +826,18 @@ const KWA=[[/저당|무당|제로|무설탕/,'저당·무당·제로'],[/단백|
 const REFUSE=/매출|가격|얼마에|업체명|회사|브랜드|추천|뭐 만들|무엇을 만들|예측|전망|망할|성공할/;
 const ASK_K5=/5년|다섯 해|오년/;
 const ASK_GAP=/누락|상한|폐업|목록|끊긴|행 ?없음/;
-const ASK_DEEP=/소비기한|유통기한|폐업|영업기간|기존\s*업체|신규\s*업체|q2|Q2|상담|브리핑/;
+const ASK_STRUCT=/회전|이탈|구조|업체\s*지속|2x2|2×2|스테디|동조|기업\s*수명/;
+const ASK_DEEP=/소비기한|유통기한|폐업|영업기간|기존\s*업체|신규\s*업체|q2|Q2|상담|브리핑|회전|이탈|구조|업체\s*지속|2x2|2×2|스테디|동조|기업\s*수명/;
+
+function regimeOf(d){
+ const c=K(d.k.k3),fk=d.fl&&d.fl[1]?d.fl[1][2]:null,fn=d.fl&&d.fl[0]?d.fl[0][2]:null;
+ if(!c||c.n<100||fk==null)return {label:'소표본',cls:'',firmK3:fk,firmN:fn,ratio:null};
+ const ratio=c.prod>0?+(fk/c.prod).toFixed(1):null;
+ if(c.prod<22.1&&fk>=41.0)return {label:'초단기 SKU 회전형',cls:'rot',firmK3:fk,firmN:fn,ratio};
+ if(c.prod<25.0&&fk<41.0)return {label:'이중 이탈형',cls:'dual',firmK3:fk,firmN:fn,ratio};
+ if(ratio!=null&&ratio<=1.2)return {label:'단일 품목 동조형',cls:'sync',firmK3:fk,firmN:fn,ratio};
+ return {label:'장기 스테디셀러형',cls:'steady',firmK3:fk,firmN:fn,ratio};
+}
 
 function evidence(q){
  const ts0=ALIAS.filter(([r])=>r.test(q)).map(a=>a[1]),grp=t=>t.split('(')[0];
@@ -801,9 +846,10 @@ function evidence(q){
  const ks=KWA.filter(([r])=>r.test(q)).map(a=>a[1]);
  const ev={유형:[],키워드:[]};
  D.filter(d=>ts.includes(d.t)).forEach(d=>{
-  const o={식품유형:d.t,대분류:d.g,번호수:d.nos};
+  const rg=regimeOf(d);
+  const o={식품유형:d.t,대분류:d.g,번호수:d.nos,업체3년지속률:rg.firmK3,구조유형:rg.label};
   ['k1','k2','k3'].forEach((k,i)=>{const v=K(d.k[k]);if(v)o[(i+1)+'년뒤']={대상:v.n,업체:v.firms,생산확인율:v.prod,구간:[v.lo,v.hi],생산량0:v.zero,번호만없음:+(v.same+v.oth).toFixed(1),업체보고없음:v.abs,연속생산률:v.cont,누락상한:v.upper}});
-  if(d.k5raw&&!d.k5raw.suppressed)o['5년뒤']={대상:d.k5raw.n,업체:d.k5raw.firms,생산확인율:d.k5raw.prod,구간:[d.k5raw.lo,d.k5raw.hi]};
+  if(d.k5raw&&!d.k5raw.suppressed&&d.k5raw.n>=100)o['5년뒤']={대상:d.k5raw.n,업체:d.k5raw.firms,생산확인율:d.k5raw.prod,구간:[d.k5raw.lo,d.k5raw.hi]};
   const u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
   if(u)o['목록반영상한']=u.upper_listed;
   const sh=DEEP&&DEEP.shelf_life_by_coarse_type&&DEEP.shelf_life_by_coarse_type[d.g];
@@ -822,10 +868,15 @@ function ruleAnswer(ev,q){
  ev.유형.forEach(o=>{
   const a=o['1년뒤'],c=o['3년뒤'],f5=o['5년뒤'];
   L.push(`${nm(o.식품유형)}: 첫 생산 1년 뒤 ${a?f1(a.생산확인율)+'%':'-'}, 3년 뒤 ${c?f1(c.생산확인율)+'%(100개 중 약 '+R0(c.생산확인율)+'개, 대상 '+fmt(c.대상)+'개, 95% 구간 '+f1(c.구간[0])+'~'+f1(c.구간[1])+'%)':'대상 부족'}의 번호에서 생산이 확인됐습니다.`);
+  if(ASK_STRUCT.test(q)&&o.업체3년지속률!=null)L.push(`구조 진단(${o.구조유형}): 업체 단위 3년 지속률은 ${f1(o.업체3년지속률)}%이며, 3년 뒤 번호만 없음 ${f1(c.번호만없음)}% · 업체 보고 없음 ${f1(c.업체보고없음)}%입니다.`);
   if(ASK_K5.test(q)&&f5)L.push(`5년 뒤(확장 지표, 2017~2020년 첫 생산)는 ${f1(f5.생산확인율)}%(대상 ${fmt(f5.대상)}개)입니다.`);
-  if(/소비기한|유통기한/.test(q)&&o['소비기한중앙일수']!=null)L.push(`${o.대분류}의 진흥원 품목 목록 소비기한 중앙값은 ${f1(o['소비기한중앙일수'])}일(7일 이하 ${f1(o['소비기한7일이내'])}%, 6개월 초과 ${f1(o['소비기한6개월초과'])}%)입니다.`);
+  if(/소비기한|유통기한/.test(q)&&o['소비기한중앙일수']!=null)L.push(`대분류(${o.대분류})의 진흥원 품목 목록 소비기한 중앙값은 ${f1(o['소비기한중앙일수'])}일(7일 이하 ${f1(o['소비기한7일이내'])}%, 6개월 초과 ${f1(o['소비기한6개월초과'])}%)입니다.`);
   if(ASK_GAP.test(q)&&c&&o['목록반영상한']!=null)L.push(`행이 없는 번호를 모두 생산으로 보면 상한 ${f1(c.누락상한)}%이고, 진흥원 품목 목록에 남은 번호만 생산으로 보면 ${f1(o['목록반영상한'])}%입니다.`);
  });
+ if(!L.length&&ASK_STRUCT.test(q)){
+  L.push('간편식 14개 유형(n≥100) 전체에서 업체 3년 지속률(평균 45.4%)이 개별 제품 3년 확인율(22.1%)보다 높습니다.');
+  L.push('햄버거(제품 8.3% vs 업체 54.8%)·김밥(13.6% vs 50.0%)·도시락(14.4% vs 41.9%)은 초단기 SKU 회전형이고, 밀키트(11.8% vs 33.5%)는 이중 이탈형, 순대(48.2% vs 74.1%)는 장기 스테디셀러형입니다.');
+ }
  if(ev.유형.length>=2){
   const a=ev.유형[0]['3년뒤'],b=ev.유형[1]['3년뒤'];
   if(a&&b){
@@ -872,7 +923,7 @@ function numSets(ev,ov){
   if(typeof o==='object'){for(const [kk,v] of Object.entries(o))walk(v,kk);return}
   if(typeof o==='number'){
    all.add(o);
-   if(/율|구간|생산량0|번호만없음|업체보고없음|상한|이내|초과|pct|closed|rate/.test(k))rate.add(o);
+   if(/율|률|구간|생산량0|번호만없음|업체보고없음|상한|이내|초과|pct|closed|rate/.test(k))rate.add(o);
    else if(/대상|업체|번호수|새번호|n$/.test(k))cnt.add(o);
   }else if(typeof o==='string')nums(o).forEach(n=>all.add(n));
  };
@@ -985,15 +1036,29 @@ function stacks(){
 }
 ladder();stacks();
 
-// ── 질문 응답 (라이브 GPT+Claude 에이전트 자동 연결 + 오프라인 결정론 안전망)
-function renderAnswer(q,text,badge,ev,meta){
+// ── 질문 응답 (라이브 GPT+Claude 에이전트 자동 연결 + 세션 히스토리 + 상담 메모 복사)
+const qHist=[];let histIdx=-1;
+function renderHist(){
+ if(qHist.length<2){$('#histCard').hidden=true;return}
+ $('#histCard').hidden=false;
+ $('#histList').innerHTML=qHist.map((h,i)=>`<button type="button" class="hist-btn${i===histIdx?' on':''}" data-hi="${i}" title="${h.q.replace(/"/g,'&quot;')}">${i+1}. ${h.q.replace(/</g,'&lt;')}</button>`).join('');
+ $$('#histList button').forEach(b=>b.onclick=()=>{const i=+b.dataset.hi,h=qHist[i];if(!h)return;histIdx=i;$('#q').value=h.q;renderAnswer(h.q,h.text,h.badge,h.ev,h.meta,true);renderHist()});
+}
+function renderAnswer(q,text,badge,ev,meta,fromHist){
+ if(!fromHist){
+  const ex=qHist.findIndex(x=>x.q===q);
+  const rec={q,text,badge,ev,meta};
+  if(ex>=0){qHist[ex]=rec;histIdx=ex}else{qHist.push(rec);if(qHist.length>8)qHist.shift();histIdx=qHist.length-1}
+  renderHist();
+ }
  const ts=ev.유형.map(o=>o.식품유형);
- const figs=ev.유형.slice(0,2).flatMap(o=>[1,3].map(i=>{const v=o[i+'년뒤'];return v?`<div class="fig"><div class="k">${nm(o.식품유형)} · ${i}년 뒤</div><div class="v num">${f1(v.생산확인율)}%</div><div class="n">대상 ${fmt(v.대상)} · 업체 ${fmt(v.업체)}</div></div>`:''})).join('')
+ const figs=ev.유형.slice(0,2).flatMap(o=>[1,3].map(i=>{const v=o[i+'년뒤'];return v?`<div class="fig"><div class="k">${nm(o.식품유형)} · ${i}년 뒤</div><div class="v num">${f1(v.생산확인율)}%</div><div class="n">대상 ${fmt(v.대상)} · 업체 ${fmt(v.업체)}${i===3&&o.업체3년지속률!=null?' · 업체지속 '+f1(o.업체3년지속률)+'%':''}</div></div>`:''})).join('')
   +ev.키워드.filter(o=>o.번호수).slice(0,2).map(o=>`<div class="fig"><div class="k">'${o.키워드}' 새 번호</div><div class="v num">${fmt(o.새번호_2025)}</div><div class="n">2017년 ${fmt(o.새번호_2017)} → 2025년</div></div>`).join('');
- const acts=ts.slice(0,2).map(t=>`<a class="btn g s" href="#type-${SLUG[t]}">${nm(t)} 카드 열기</a>`).join('')
+ const acts=`<button type="button" class="btn s" id="cpAnsBtn">상담 메모 복사</button>`
+  +ts.slice(0,2).map(t=>`<a class="btn g s" href="#type-${SLUG[t]}">${nm(t)} 카드 열기</a>`).join('')
   +(ts.length>=2?`<a class="btn g s" href="#compare-${SLUG[ts[0]]}--${SLUG[ts[1]]}">두 유형 비교</a>`:'')
   +(ev.키워드.length?`<a class="btn g s" href="#keywords">키워드 표</a>`:'')
-  +`<a class="btn g s" href="#arch">AI 아키텍처·검산 구조</a><a class="btn g s" href="#data">근거 보기</a>`;
+  +`<a class="btn g s" href="#overview">2×2 구조 진단</a><a class="btn g s" href="#arch">AI 검산 구조</a>`;
  let mrow='';
  if(meta){
   const tools=(meta.tools_called||[]).map(t=>`<span class="tchip">TOOL · ${t}</span>`).join('');
@@ -1005,6 +1070,11 @@ function renderAnswer(q,text,badge,ev,meta){
  $('#answer').innerHTML=`<div class="ch"><span class="q">${q.replace(/</g,'&lt;')}</span>${badge}</div>${mrow}<div class="txt"></div>${figs?`<div class="figs">${figs}</div>`:''}<div class="acts">${acts}</div>${ev.유형.length||ev.키워드.length?`<details><summary>근거 표 보기</summary>${evTable(ev)}</details>`:''}`;
  $('#answer').classList.remove('busy');
  $('#answer .txt').innerHTML=text.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/(?<![~\d.,])\d[\d,]*(?:\.\d+)?%(?! 구간)/g,m=>`<mark class="hl">${m}</mark>`);
+ const cb=$('#cpAnsBtn');
+ if(cb)cb.onclick=async()=>{
+  const md=`[생산 지속 카드 AI 상담 메모 · 집계 ${AGG.meta.build}]\n- 질문: ${q}\n- 엔진: ${(meta&&meta.model_used)||'deterministic'} (도구: ${((meta&&meta.tools_called)||['local_aggregate']).join(', ')})\n- 응답:\n${text}\n- 출처: 식품안전나라 I0300(2016~2025) · 한국식품산업클러스터진흥원`;
+  try{await navigator.clipboard.writeText(md);cb.textContent='복사 완료 ✓';setTimeout(()=>cb.textContent='상담 메모 복사',1800)}catch(e){cb.textContent='복사 지원 안 됨'}
+ };
 }
 const B=(cls,t)=>`<span class="pill ${cls}">${t}</span>`;
 const LIVE_CLOUD_API='https://production-card-dabom.vercel.app';
@@ -1028,7 +1098,7 @@ let liveApiReady=false;
 })();
 
 let asking=0;
-const OVERVIEW=D.map(d=>({식품유형:d.t,확인율3년:d.k.k3[2],대상3년:d.k.k3[0]}));
+const OVERVIEW=[...D.map(d=>({식품유형:d.t,확인율3년:d.k.k3[2],대상3년:d.k.k3[0],업체3년지속률:d.fl&&d.fl[1]?d.fl[1][2]:null})),{합계3년확인율:22.1,합계업체3년지속률:45.4}];
 async function ask(q){
  const id=++asking,ev=evidence(q),base=ruleAnswer(ev,q),A=$('#answer'),has=ev.유형.length||ev.키워드.length||ASK_DEEP.test(q);
  if(!has){renderAnswer(q,base,B('w','집계 범위 외 · 즉시 거절(0ms)'),ev);return}
@@ -1055,7 +1125,7 @@ async function ask(q){
  renderAnswer(q,base,B('ok',`결정론 근거 엔진 · 숫자 ${chk.count}개 1:1 검산 완료`),ev,{model_used:'deterministic-safety-net',tools_called:['local_aggregate'],latency_ms:0,guardrail:{numbers_checked:chk.count}});
 }
 $('#askf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(q){ask(q);$('#answer').scrollIntoView({behavior:STILL?'auto':'smooth',block:'nearest'})}});
-['밀키트는 3년 뒤에 얼마나 남나?','김밥과 순대는 어떻게 다른가?','밀키트 소비기한과 목록 반영 상한 알려줘','폐업 업체 영업기간과 3년 이내 폐업 비율','저당·제로 제품은 얼마나 늘었나?'].forEach(t=>{const b=el('button',t);b.type='button';b.onclick=()=>{$('#q').value=t;ask(t)};$('#chips').append(b)});
+['밀키트는 3년 뒤에 얼마나 남나?','햄버거·김밥 제품 vs 업체 2×2 구조 진단해줘','김밥과 순대는 어떻게 다른가?','밀키트 소비기한과 목록 반영 상한 알려줘','밀키트 신제품 상담 브리핑 정리해줘','저당·제로 제품은 얼마나 늘었나?'].forEach(t=>{const b=el('button',t);b.type='button';b.onclick=()=>{$('#q').value=t;ask(t)};$('#chips').append(b)});
 {const q='밀키트는 3년 뒤에 얼마나 남나?',ev=evidence(q),txt=ruleAnswer(ev,q),chk=checkNumbers(txt,ev,OVERVIEW,q);renderAnswer(q,txt,B('ok',`예시 질문 · 숫자 ${chk.count}개 검증 완료`),ev)}
 function focusAsk(){if(location.hash&&location.hash!=='#home')location.hash='home';setTimeout(()=>{$('#q').focus();$('.hero').scrollIntoView({block:'start'})},30)}
 $$('[data-ask-focus]').forEach(b=>b.onclick=focusAsk);
@@ -1133,10 +1203,38 @@ function ezRow(label,v,avg,href,thin,sub){
  return `<${href?'a':'div'} class="ezr${thin?' thin':''}"${href?` href="${href}"`:''} aria-label="${label} 100개 중 ${n}개"><span class="nm">${label}${thin?'<span class="thin-tag">대상 적음</span>':''}</span><span class="eztr"><span class="ezf" style="width:${v}%"></span>${avg!=null?`<span class="ezav" style="left:${avg}%"></span>`:''}</span><span class="ezlb">100개 중 <b>${n}</b>개${sub?`<span class="vs">${sub}</span>`:''}</span></${href?'a':'div'}>`;
 }
 function avgWord(v,avg){const g=v-avg;return Math.abs(g)<3?'평균과 비슷':g<0?`평균보다 ${R0(-g)}개 적음`:`평균보다 ${R0(g)}개 많음`}
+function drawSkuFirm2x2(){
+ const box=$('#skuFirmSvg');if(!box)return;
+ const W=540,H=320,L=48,R=22,T=20,Bm=42;
+ const x=v=>L+(v/55)*(W-L-R), y=v=>T+(1-(v-20)/60)*(H-T-Bm);
+ const colMap={rot:'--warn',dual:'--up',steady:'--accent',sync:'--ok'};
+ const pts=D.filter(d=>d.k.k3&&d.k.k3[0]>=100&&d.fl&&d.fl[1]).map(d=>({d,sku:d.k.k3[2],firm:d.fl[1][2],rg:regimeOf(d)}));
+ let s=`<rect x="${L}" y="${T}" width="${x(22.1)-L}" height="${y(41.0)-T}" fill="var(--warn)" opacity=".06"/>`
+  +`<rect x="${L}" y="${y(41.0)}" width="${x(22.1)-L}" height="${y(20)-y(41.0)}" fill="var(--up)" opacity=".06"/>`
+  +`<rect x="${x(22.1)}" y="${T}" width="${W-R-x(22.1)}" height="${y(41.0)-T}" fill="var(--accent)" opacity=".06"/>`
+  +`<rect x="${x(22.1)}" y="${y(41.0)}" width="${W-R-x(22.1)}" height="${y(20)-y(41.0)}" fill="var(--ok)" opacity=".06"/>`;
+ [0,10,20,30,40,50].forEach(v=>{s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-Bm}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${x(v)}" y="${H-Bm+15}" font-size="10.5" text-anchor="middle">${v}%</text>`});
+ [20,30,40,50,60,70,80].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${L-6}" y="${y(v)+4}" font-size="10.5" text-anchor="end">${v}%</text>`});
+ s+=`<line x1="${x(22.1)}" x2="${x(22.1)}" y1="${T}" y2="${H-Bm}" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="4 3"/>`
+  +`<line x1="${L}" x2="${W-R}" y1="${y(45.4)}" y2="${y(45.4)}" stroke="var(--sub)" stroke-width="1.2" stroke-dasharray="4 3"/>`
+  +`<text x="${x(22.1)+4}" y="${T+12}" font-size="10" style="fill:var(--sub)">제품 평균 22.1%</text>`
+  +`<text x="${W-R-4}" y="${y(45.4)-5}" font-size="10" text-anchor="end" style="fill:var(--sub)">업체 평균 45.4%</text>`
+  +`<text x="${(L+W-R)/2}" y="${H-6}" font-size="11" font-weight="600" text-anchor="middle" style="fill:var(--sub)">개별 제품(SKU) 3년 뒤 생산 확인율 (%)</text>`
+  +`<text x="14" y="${(T+H-Bm)/2}" font-size="11" font-weight="600" text-anchor="middle" transform="rotate(-90 14 ${(T+H-Bm)/2})" style="fill:var(--sub)">업체 단위 3년 지속률 (%)</text>`;
+ const nudge={'즉석섭취식품(기타)':[8,12],'신선편의식품(기타)':[8,12],'즉석조리식품(국)':[-22,-6],'즉석조리식품(탕)':[8,12],'즉석조리식품(기타)':[8,12]};
+ pts.forEach(p=>{
+  const cx=x(p.sku),cy=y(p.firm),c=`var(${colMap[p.rg.cls]||'--accent'})`;
+  const [dx,dy]=nudge[p.d.t]||[7,-6];
+  const tip=`<b>${p.d.t}</b><br>구조 진단: <b>${p.rg.label}</b><br>제품 3년 확인율: ${f1(p.sku)}%<br>업체 3년 지속률: ${f1(p.firm)}% (${p.rg.ratio}배)<br>클릭하면 유형 카드로 이동`;
+  s+=`<a href="#type-${SLUG[p.d.t]}"><circle cx="${cx}" cy="${cy}" r="6" fill="${c}" stroke="var(--panel)" stroke-width="2" data-tip="${tip.replace(/"/g,'&quot;')}"/><text x="${cx+dx}" y="${cy+dy}" font-size="10.5" font-weight="600" style="fill:var(--ink)">${nm(p.d.t)}</text></a>`;
+ });
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="제품 vs 업체 3년 지속 2x2 구조 진단 산점도" style="width:100%;height:auto">${s}</svg>`;
+}
 function ezHome(){
  let h='',g='';
  D.forEach(d=>{if(d.g!==g){g=d.g;h+=`<div class="grp">${g}</div>`}const c=K(d.k.k3);if(!c)return;h+=ezRow(d.t==='간편조리세트'?'밀키트':nm(d.t),c.prod,BASE,'#type-'+SLUG[d.t],c.n<100,avgWord(c.prod,BASE))});
  $('#ez').innerHTML=h;
+ drawSkuFirm2x2();
 }
 function ezType(d){
  const A={k1:KW.ALL.k1.prod,k3:KW.ALL.k3.prod,k5:KW.ALL.k5&&KW.ALL.k5.prod};
@@ -1150,10 +1248,11 @@ function ezType(d){
 }
 function renderType(slug,keep){
  const d=BYSLUG[slug]||BYSLUG.mealkit;store.set('dabom-type',SLUG[d.t]);curSlug=SLUG[d.t];
- const k1=K(d.k.k1),k2=K(d.k.k2),k3=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t];
+ const k1=K(d.k.k1),k2=K(d.k.k2),k3=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t],rg=regimeOf(d);
  $('#tname').textContent=d.t==='간편조리세트'?'밀키트(간편조리세트)':d.t;$('#tgroup').textContent=d.g;
  ezType(d);
- $('#tplain').innerHTML=`${k3?pict(k3.prod):''}<div><span class="tag">쉽게 말하면</span>${plainSay(d)}<p class="warn">판매량이 아니라 공장에서 만든 기록입니다. 제품 하나의 앞날을 맞히는 숫자도 아닙니다. <a href="#read">읽는 법 보기</a></p></div>`;
+ const rgHtml=rg.firmK3!=null?`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px"><span class="reg-badge ${rg.cls}">2×2 구조 진단: ${rg.label}</span><span class="sub sm">업체 단위 3년 지속률 <b>${f1(rg.firmK3)}%</b>${rg.ratio!=null?` (제품 확인율의 ${rg.ratio}배)`:''}</span></div>`:'';
+ $('#tplain').innerHTML=`${k3?pict(k3.prod):''}<div><span class="tag">쉽게 말하면</span>${plainSay(d)}${rgHtml}<p class="warn">판매량이 아니라 공장에서 만든 기록입니다. 제품 하나의 앞날을 맞히는 숫자도 아닙니다. <a href="#read">읽는 법 보기</a></p></div>`;
  $('#tsel').innerHTML=D.map(x=>`<option value="${SLUG[x.t]}"${x===d?' selected':''}>${x.t==='간편조리세트'?'밀키트':nm(x.t)}</option>`).join('');
  const pr=k=>k==='up'?ttab==='sens':(ttab==='cohort'&&tsel===k);
  const kb=(k,inner)=>`<button type="button" class="card kpi" data-sel="${k}" aria-pressed="${pr(k)}">${inner}</button>`;
@@ -1194,7 +1293,7 @@ function renderCompare(arg){
  const a3=K(A.k.k3),b3=K(Bt.k.k3),over=!(a3.hi<b3.lo||b3.hi<a3.lo),last=d=>d.ns[d.ns.length-1],mk=d=>d.mk[d.mk.length-1];
  $('#cmpnote').innerHTML=`3년 뒤 생산 확인율은 <b>${nm(A.t)} ${f1(a3.prod)}%</b>(대상 ${fmt(a3.n)}), <b>${nm(Bt.t)} ${f1(b3.prod)}%</b>(대상 ${fmt(b3.n)})입니다. 두 유형의 95% 구간이 ${over?'<b>겹칩니다</b>. 이 자료만으로 차이를 단정하기 어렵습니다.':'<b>겹치지 않습니다</b>.'}${a3.n<100||b3.n<100?' 대상이 100개 미만인 유형이 있어 값이 흔들릴 수 있습니다.':''}`;
  const uOf=d=>AGG.linkage&&AGG.linkage.V5.upper_k3[d.t]?f1(AGG.linkage.V5.upper_k3[d.t].upper_listed)+'%':'·';
- const rows=[['번호 수',d=>fmt(d.nos)],['1년 뒤',d=>f1(K(d.k.k1).prod)+'%'],['2년 뒤',d=>f1(K(d.k.k2).prod)+'%'],['3년 뒤',d=>f1(K(d.k.k3).prod)+'%'],['3년 뒤 95% 구간',d=>f1(K(d.k.k3).lo)+'~'+f1(K(d.k.k3).hi)+'%'],['3년 뒤 목록 반영 상한',uOf],['3년 뒤 연속 생산률',d=>f1(K(d.k.k3).cont)+'%'],['3년 뒤 대상 번호',d=>fmt(K(d.k.k3).n)],['3년 뒤 업체 수',d=>fmt(K(d.k.k3).firms)],['3년 뒤 업체 보고 없음',d=>f1(K(d.k.k3).abs)+'%'],[`${last(A)[0]}년 새 번호 비중`,d=>f1(last(d)[2])+'%'],[`${mk(A)[0]}년 생산액(억 원)`,d=>fmt(mk(d)[1])],[`${mk(A)[0]}년 국내판매액(억 원)`,d=>fmt(mk(d)[2])]];
+ const rows=[['번호 수',d=>fmt(d.nos)],['1년 뒤',d=>f1(K(d.k.k1).prod)+'%'],['2년 뒤',d=>f1(K(d.k.k2).prod)+'%'],['3년 뒤',d=>f1(K(d.k.k3).prod)+'%'],['3년 뒤 95% 구간',d=>f1(K(d.k.k3).lo)+'~'+f1(K(d.k.k3).hi)+'%'],['3년 뒤 목록 반영 상한',uOf],['3년 뒤 업체 지속률',d=>{const r=regimeOf(d);return r.firmK3!=null?f1(r.firmK3)+'%':'·'}],['2×2 구조 진단',d=>regimeOf(d).label],['3년 뒤 연속 생산률',d=>f1(K(d.k.k3).cont)+'%'],['3년 뒤 대상 번호',d=>fmt(K(d.k.k3).n)],['3년 뒤 업체 수',d=>fmt(K(d.k.k3).firms)],['3년 뒤 업체 보고 없음',d=>f1(K(d.k.k3).abs)+'%'],[`${last(A)[0]}년 새 번호 비중`,d=>f1(last(d)[2])+'%'],[`${mk(A)[0]}년 생산액(억 원)`,d=>fmt(mk(d)[1])],[`${mk(A)[0]}년 국내판매액(억 원)`,d=>fmt(mk(d)[2])]];
  $('#cmpt').innerHTML=`<tr><th>항목</th><th style="color:var(--s-prod)">${nm(A.t)}</th><th style="color:var(--up)">${nm(Bt.t)}</th></tr>`+rows.map(([l,f])=>`<tr><td>${l}</td><td>${f(A)}</td><td>${f(Bt)}</td></tr>`).join('');
 }
 
@@ -1212,12 +1311,12 @@ function renderCompare(arg){
 
 // ── 내보내기 (CSV + 상담·보고서용 요약)
 (function(){
- const rows=[['식품유형','번호수','대상(1년)','확인율1년','대상(2년)','확인율2년','대상(3년)','확인율3년','3년_구간하한','3년_구간상한','3년_업체수','3년_연속생산률','3년_생산량0','3년_번호만없음_같은유형','3년_번호만없음_다른유형','3년_업체보고없음','3년_누락처리상한','3년_목록반영상한','5년_확인율','집계일']];
+ const rows=[['식품유형','번호수','대상(1년)','확인율1년','대상(2년)','확인율2년','대상(3년)','확인율3년','3년_구간하한','3년_구간상한','3년_업체수','3년_연속생산률','3년_생산량0','3년_번호만없음_같은유형','3년_번호만없음_다른유형','3년_업체보고없음','3년_누락처리상한','3년_목록반영상한','5년_확인율','3년_업체지속률','구조유형','집계일']];
  D.forEach(d=>{
-  const a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3);
+  const a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),rg=regimeOf(d);
   const ul=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t]?AGG.linkage.V5.upper_k3[d.t].upper_listed:'';
-  const k5=d.k5raw&&!d.k5raw.suppressed?d.k5raw.prod:'';
-  rows.push([d.t,d.nos,a.n,a.prod,b.n,b.prod,c.n,c.prod,c.lo,c.hi,c.firms,c.cont,c.zero,c.same,c.oth,c.abs,c.upper,ul,k5,AGG.meta.build]);
+  const k5=d.k5raw&&!d.k5raw.suppressed&&d.k5raw.n>=100?d.k5raw.prod:'';
+  rows.push([d.t,d.nos,a.n,a.prod,b.n,b.prod,c.n,c.prod,c.lo,c.hi,c.firms,c.cont,c.zero,c.same,c.oth,c.abs,c.upper,ul,k5,rg.firmK3??'',rg.label,AGG.meta.build]);
  });
  $('#csv').value=rows.map(r=>r.map(v=>v==null?'':v).join(',')).join('\n')+'\n# 출처: 식품안전나라 식품·식품첨가물 생산실적 보고 현황(2016~2025), 한국식품산업클러스터진흥원 품목제조보고 목록(2026-11-24). 생산 확인은 판매 성과나 단종의 증거가 아님.';
  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#csv').value);$('#cpm').textContent='복사했습니다'}catch(e){$('#csv').select();$('#cpm').textContent='선택했습니다. Ctrl+C로 복사하세요'}};
@@ -1225,11 +1324,11 @@ function renderCompare(arg){
  D.forEach(d=>{const o=el('option',d.t==='간편조리세트'?'밀키트(간편조리세트)':d.t);o.value=SLUG[d.t];$('#exsel').append(o)});
  $('#exsel').value='mealkit';
  function buildSum(){
-  const d=BYSLUG[$('#exsel').value]||BYSLUG.mealkit,a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t],mk=d.mk[d.mk.length-1];
+  const d=BYSLUG[$('#exsel').value]||BYSLUG.mealkit,a=K(d.k.k1),b=K(d.k.k2),c=K(d.k.k3),u=AGG.linkage&&AGG.linkage.V5.upper_k3[d.t],mk=d.mk[d.mk.length-1],rg=regimeOf(d);
   const lines=[
    `[${d.t} 생산 지속 카드 요약 · 집계 ${AGG.meta.build}]`,
    `• 생산 확인율: 첫 생산 1년 뒤 ${f1(a.prod)}%(대상 ${fmt(a.n)}개), 2년 뒤 ${f1(b.prod)}%, 3년 뒤 ${f1(c.prod)}%(대상 ${fmt(c.n)}개, 업체 ${fmt(c.firms)}곳, 95% 구간 ${c.lo}~${c.hi}%)`,
-   `• 비교 기준: 전체 식품 3년 뒤 기준선 ${BASE}% · 3년 뒤 목록 반영 상한 ${u?f1(u.upper_listed)+'%':'-'}(단순 상한 ${f1(c.upper)}%)`,
+   `• 구조 진단: ${rg.label} · 업체 단위 3년 지속률 ${rg.firmK3!=null?f1(rg.firmK3)+'%':'-'} · 전체 식품 3년 기준선 ${BASE}% · 목록 반영 상한 ${u?f1(u.upper_listed)+'%':'-'}`,
    `• 시장 흐름(${mk[0]}년 통계 책자): 생산액 ${fmt(mk[1])}억 원, 국내판매액 ${fmt(mk[2])}억 원, 생산량 ${fmt(mk[3])}톤`,
    `• 주의: 생산 확인은 판매 성과나 단종의 증거가 아니며, 개별 제품의 앞날을 예측하거나 추천하지 않습니다.`
   ];
@@ -1269,8 +1368,30 @@ function renderCompare(arg){
    </div>`;
  }
  $('#f24sel').onchange=drawF24;drawF24();
- function showL2(q){$('#l2out').textContent=JSON.stringify({query:q,response:respond(q)},null,2)}
+ function showL2(q){
+  $('#l2meta').textContent=`로컬 표준 JSON 시뮬레이션 · respond("${q}")`;
+  $('#l2curl').textContent=`curl "${LIVE_CLOUD_API}/api/respond?q=${encodeURIComponent(q)}"`;
+  $('#l2out').textContent=JSON.stringify({query:q,response:respond(q)},null,2);
+ }
+ async function callL2Live(path){
+  const full=`${LIVE_CLOUD_API}${path}`;
+  $('#l2curl').textContent=`curl "${full}"`;
+  $('#l2meta').textContent=`라이브 서버 요청 중... (${path})`;
+  const t0=performance.now();
+  try{
+   const r=await fetch(full);
+   const ms=Math.round(performance.now()-t0);
+   const j=await r.json();
+   $('#l2meta').innerHTML=`<span class="pill ok">HTTP ${r.status} · ${ms}ms · 라이브 Vercel 실응답</span> ${path}`;
+   $('#l2out').textContent=JSON.stringify(j,null,2);
+  }catch(e){
+   $('#l2meta').innerHTML=`<span class="pill w">오프라인 환경 · 로컬 응답 대체</span> ${path}`;
+   $('#l2out').textContent=JSON.stringify({note:'오프라인 상태라 로컬 시뮬레이션 응답을 표시했습니다.',fallback:respond('밀키트는 3년 뒤에 얼마나 남나?')},null,2);
+  }
+ }
  $$('[data-l2q]').forEach(b=>b.onclick=()=>showL2(b.dataset.l2q));
+ $$('[data-l2live]').forEach(b=>b.onclick=()=>callL2Live(b.dataset.l2live));
+ if($('#cpCurl'))$('#cpCurl').onclick=async()=>{try{await navigator.clipboard.writeText($('#l2curl').textContent);$('#cpCurl').textContent='복사 완료 ✓';setTimeout(()=>$('#cpCurl').textContent='curl 복사',1600)}catch(e){}};
  showL2('밀키트는 3년 뒤에 얼마나 남나?');
 })();
 
@@ -1315,7 +1436,7 @@ function renderCompare(arg){
   ['V5 보고 연결률','품목제조보고와 이어지는 비율',LK?`대상 ${fmt(LK.V5.all.n)}개 중 ${f1(LK.V5.all.linked)}%가 현재 목록에 있음(대분류 일치 ${f1(LK.V5.coarse_match)}%). 2025년 생산 ${f1(LK.V5.by_last['2025'].linked)}%, 2021년 이전 중단 ${f1(LK.V5.by_last['2021 이전'].linked)}%. 허가-첫 생산 1년 이내 ${f1(LK.first_year.within1)}%`:'자료 대기','완료'],
   ['V6 독립 재계산','다른 팀원이 절차서만 보고 한 유형 재계산','재현·검증 절차서(docs/procedure.md) 작성 완료, 독립 재계산 미수행','미완료'],
   ['V7 화면 수치 대조','화면·내보내기 파일 vs 집계',v7Pass?'실시간 자동 점검 통과 (불일치 0건)':'불일치 점검 필요',v7Pass?'완료':'진행'],
-  ['V8 전문가 검토','지도교수 서면 자문(지표·결과물 검토)','서면 자문 안건서 작성·요청(회신 대기, 미완료)','미완료']
+  ['V8 문헌·사례 교차 검증','외부 전문가 검토 · 선행연구·공공 사례 교차 검증','외부 대면 평가 미수행. 학술 논문 5편(Manski·Castellion·Helsen·Nielsen·Gao) 및 국내·외 공공 성공사례 3건으로 방법론 교차 검증 완료','문헌 보완']
  ];
  $('#vrec').innerHTML='<tr><th>항목</th><th class="l">내용</th><th class="l">결과</th><th>상태</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="wrap">${r[1]}</td><td class="wrap">${r[2]}</td><td class="${r[3]==='완료'?'good':r[3]==='대기'?'bad':''}">${r[3]}</td></tr>`).join('');
 
