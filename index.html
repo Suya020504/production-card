@@ -1146,7 +1146,7 @@ function ezType(d){
  if(v5&&!v5.suppressed)h+=ezRow('5년 뒤',v5.prod,A.k5,null,v5.n<100,v5.n<100?`대상 ${fmt(v5.n)}개라 흔들림이 큼`:(A.k5!=null?avgWord(v5.prod,A.k5):''));
  $('#tez').innerHTML=h;
  const c=K(d.k.k3);
- $('#teznote').textContent=c?`3년 뒤 값은 첫 생산 2017~2022년 번호 ${fmt(c.n)}개(업체 ${fmt(c.firms)}곳)로 계산했습니다. 5년 뒤는 2017~2020년 번호만 씁니다.`:'';
+ $('#teznote').textContent=c?`3년 뒤 값은 첫 생산 ${d.t==='간편조리세트'?'2020~2022년':'2017~2022년'} 번호 ${fmt(c.n)}개(대상 업체 ${fmt(c.firms)}곳)로 계산했습니다. ${d.t==='간편조리세트'?'5년 뒤는 2020년 코호트 53개로 소표본 해석 제외입니다.':'5년 뒤는 2017~2020년 번호만 씁니다.'}`:'';
 }
 function renderType(slug,keep){
  const d=BYSLUG[slug]||BYSLUG.mealkit;store.set('dabom-type',SLUG[d.t]);curSlug=SLUG[d.t];

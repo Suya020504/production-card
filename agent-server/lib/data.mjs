@@ -66,7 +66,7 @@ export const KWA = [
 ];
 
 export const REFUSE = /매출|가격|얼마에|업체명|회사|브랜드|추천|뭐 만들|무엇을 만들|예측|전망|망할|성공할/;
-export const ASK_DEEP = /소비기한|유통기한|폐업|영업기간|시도|지역|기존\s*업체|신규\s*업체|q2|Q2|상담|브리핑|보고서/;
+export const ASK_DEEP = /소비기한|유통기한|폐업|영업기간|시도|지역|기존\s*업체|신규\s*업체|q2|Q2|상담|브리핑|보고서|업체.*지속|구조|회전|코호트|연도별|추이|진단/;
 export const CAVEAT = '생산 확인은 판매 성과나 단종의 증거가 아닙니다.';
 
 export function resolveTypeName(input) {
@@ -114,6 +114,10 @@ export function evidence(q) {
       o['소비기한_7일이내비율'] = sh.buckets_pct['7일 이하(초단기)'] ?? 0;
       o['소비기한_6개월초과비율'] = sh.buckets_pct['6개월 초과(장기)'] ?? 0;
     }
+    if (d.fl && d.fl[1] && d.fl[1][2] != null) {
+      o['업체_3년지속률'] = d.fl[1][2];
+      o['업체_3년대상'] = d.fl[0][2];
+    }
     ev.유형.push(o);
   });
 
@@ -144,6 +148,9 @@ export function ruleAnswer(ev, q) {
     }
     if (/누락|상한|폐업|목록/.test(q) && c && o['목록반영상한'] != null) {
       L.push(`행 없음 번호를 모두 생산으로 보면 상한 ${f1(c.누락상한)}%이고, 진흥원 품목 목록 잔존 번호만 생산으로 보면 ${f1(o['목록반영상한'])}%입니다.`);
+    }
+    if (/업체.*지속|구조|회전|진단/.test(q) && o['업체_3년지속률'] != null) {
+      L.push(`업체 단위 3년 지속률은 ${f1(o['업체_3년지속률'])}%(대상 업체 ${fmt(o['업체_3년대상'])}곳)입니다.`);
     }
   });
   if (ev.유형.length >= 2) {

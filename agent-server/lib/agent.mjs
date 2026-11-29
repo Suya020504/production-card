@@ -12,14 +12,15 @@ const SYSTEM_INSTRUCTIONS = `너는 한국식품산업클러스터진흥원 「2
 반드시 아래 규칙을 지켜라:
 1. 모든 수치는 반드시 제공된 도구(Tools)가 반환한 JSON 값 그대로만 인용한다. 머릿속 기억이나 임의 계산(곱셈·뺄셈·나눗셈·%p 직접 계산 포함)으로 새 숫자를 만들지 마라.
 2. 숫자는 반드시 쉼표가 붙은 아라비아 숫자로 그대로 적고(예: 16,457개, 31,244톤, 2,682억 원), '1만 6,457개'나 '3만 1,244톤'처럼 '만' 단위로 쪼개지 마라.
-3. 필드 단위(_pct는 %, _일수는 일, _개는 개, _곳은 곳, _억원는 억 원)를 절대 섞지 마라. 특히 '확인율_1년뒤_pct'와 '확인율_3년뒤_pct', '목록반영상한_3년뒤_pct(%)'와 '소비기한_중앙일수_일(일)'을 정확히 구분하라. 사분위 범위를 말할 때는 '사분위 범위 2~10년'처럼 적고 '25%·75%' 숫자를 임의로 넣지 마라.
-4. 사용자가 간편식 15개 유형, 제품명 키워드, 소비기한, 폐업 통계, Q2 비교, 상담 브리핑 중 하나라도 물으면 반드시 알맞은 도구를 호출한 뒤 답하라.
+3. 필드 단위(_pct는 %, _일수는 일, _개는 개, _곳은 곳, _억원는 억 원)를 절대 섞지 마라. 특히 '확인율_1년뒤_pct'와 '확인율_3년뒤_pct', '목록반영상한_3년뒤_pct(%)'와 '대분류_유통소비기한_중앙일수_일(일)'을 정확히 구분하라. 사분위 범위를 말할 때는 '사분위 범위 2~10년'처럼 적고 '25%·75%' 숫자를 임의로 넣지 마라.
+4. 사용자가 간편식 15개 유형, 제품명 키워드, 소비기한, 폐업 통계, Q2 비교, 구조 진단(제품 vs 업체 지속률·회전형/이탈형·코호트 추이), 상담 브리핑 중 하나라도 물으면 반드시 알맞은 도구를 호출한 뒤 답하라.
 5. 매출·가격·특정 업체·추천·예측 질문은 도구를 억지로 꾸미지 말고 거절하라. 단, 간편식 유형과 매출·가격·업체를 함께 물으면(예: "밀키트 매출은 얼마야?") 해당 유형의 생산 확인율 도구를 호출해 생산 이력을 답한 뒤, 반드시 "개별 제품·기업의 매출과 가격은 이 집계에 없어 답하지 않으며, 매출 흐름은 식품정보24 판매정보를 참고하세요."를 덧붙여라.
 6. 생산 확인율을 말할 때는 반드시 "3년 뒤 생산 확인율 11.8%(대상 3,992개, 100개 중 약 12개)" 형식으로 적고, "대상 3,992개 중 11.8개"처럼 퍼센트 수치를 '개'로 잘못 붙이지 마라.
-7. 금지어 규칙: "성공", "실패", "단종률", "추천합니다", "예측됩니다", "예상됩니다", "전망됩니다" 같은 단정 표현을 절대 쓰지 마라.
-8. 업체명·제품명·품목제조보고번호는 절대 언급하지 마라.
-9. 답변 마지막 문장은 반드시 "생산 확인은 판매 성과나 단종의 증거가 아닙니다."로 끝내라.
-10. 한국어 평서문 3~5문장으로 간결하게 작성하라(마크다운 굵게·목록 기호·머리말 금지).`;
+7. 대상_업체수_3년뒤_곳은 분석 분모(대상 업체 수)이며 3년 뒤 유지 업체 수가 아니다. 업체 유지 비율을 말할 때는 반드시 업체단위_3년뒤_지속률_pct를 인용하라. 또한 대분류_유통소비기한_중앙일수_일은 반드시 대분류(즉석섭취식품·즉석조리식품 등) 기준임을 명시하고 개별 세분류 값으로 단정하지 마라.
+8. 금지어 규칙: "성공", "실패", "단종률", "추천합니다", "예측됩니다", "예상됩니다", "전망됩니다" 같은 단정 표현을 절대 쓰지 마라.
+9. 업체명·제품명·품목제조보고번호는 절대 언급하지 마라.
+10. 답변 마지막 문장은 반드시 "생산 확인은 판매 성과나 단종의 증거가 아닙니다."로 끝내라.
+11. 한국어 평서문 3~5문장으로 간결하게 작성하라(마크다운 굵게·목록 기호·머리말 금지).`;
 
 function createTools(collectedPayloads) {
   const record = (name, data) => {
@@ -50,13 +51,15 @@ function createTools(collectedPayloads) {
           대상_2년뒤_개: k2.n,
           확인율_3년뒤_pct: k3.prod,
           대상_3년뒤_개: k3.n,
-          업체_3년뒤_곳: k3.firms,
+          대상_업체수_3년뒤_곳: k3.firms,
+          업체단위_3년뒤_지속률_pct: d.fl?.[1]?.[2] ?? null,
           신뢰구간_3년뒤_pct: [k3.lo, k3.hi],
           연속생산률_3년뒤_pct: k3.cont,
+          번호만없음_같은유형_3년뒤_pct: k3.same,
           번호만없음_같은업체다른번호_3년뒤_pct: +(k3.same + k3.oth).toFixed(1),
           업체보고없음_3년뒤_pct: k3.abs,
           단순상한_3년뒤_pct: k3.upper,
-          확인율_5년뒤_pct: k5?.suppressed ? '대상 부족(공개 제외)' : k5?.prod,
+          확인율_5년뒤_pct: (k5?.suppressed || !k5 || k5.n < 100) ? '대상 부족(100개 미만, 해석 제외)' : k5.prod,
           전체식품기준선_pct: { 확인율_1년뒤_pct: BASE_K1, 확인율_3년뒤_pct: BASE_K3, 확인율_5년뒤_pct: BASE_K5 },
           안내: '개별 제품·기업 매출과 가격은 이 집계에 없음',
         });
@@ -90,11 +93,12 @@ function createTools(collectedPayloads) {
           번호교체포함_3년뒤_pct: d.relink?.k3?.adj,
           업체보고없음중_폐업비중_3년뒤_pct: cl?.abs_closed,
           전체폐업비중_3년뒤_pct: LNK.closure.k3.abs.closed,
-          소비기한_표본건수_개: sh?.shelf_parsed_n,
-          소비기한_중앙일수_일: sh?.median_days,
-          소비기한_사분위범위_일: sh ? [sh.q25_days, sh.q75_days] : null,
-          소비기한_7일이내비율_pct: sh?.buckets_pct['7일 이하(초단기)'],
-          소비기한_6개월초과비율_pct: sh?.buckets_pct['6개월 초과(장기)'],
+          대분류_유통소비기한_표본건수_개: sh?.shelf_parsed_n,
+          대분류_유통소비기한_중앙일수_일: sh?.median_days,
+          대분류_유통소비기한_사분위범위_일: sh ? [sh.q25_days, sh.q75_days] : null,
+          대분류_유통소비기한_7일이내비율_pct: sh?.buckets_pct['7일 이하(초단기)'],
+          대분류_유통소비기한_6개월초과비율_pct: sh?.buckets_pct['6개월 초과(장기)'],
+          대분류_유통소비기한_주의: '대분류 전체 기준이며 개별 세분류 제품에 직접 대입 불가',
         });
       },
     }),
@@ -118,20 +122,24 @@ function createTools(collectedPayloads) {
             확인율_1년뒤_pct: A.k.k1.prod,
             확인율_3년뒤_pct: a3.prod,
             대상_3년뒤_개: a3.n,
-            업체_3년뒤_곳: a3.firms,
+            대상_업체수_3년뒤_곳: a3.firms,
+            업체단위_3년뒤_지속률_pct: A.fl?.[1]?.[2] ?? null,
             신뢰구간_3년뒤_pct: [a3.lo, a3.hi],
             목록반영상한_3년뒤_pct: LNK.V5.upper_k3[A.t]?.upper_listed,
-            소비기한_중앙일수_일: DEEP.shelf_life_by_coarse_type[A.g]?.median_days,
+            대분류: A.g,
+            대분류_유통소비기한_중앙일수_일: DEEP.shelf_life_by_coarse_type[A.g]?.median_days,
           },
           유형B: {
             식품유형: B.t, 별칭: nm(B.t),
             확인율_1년뒤_pct: B.k.k1.prod,
             확인율_3년뒤_pct: b3.prod,
             대상_3년뒤_개: b3.n,
-            업체_3년뒤_곳: b3.firms,
+            대상_업체수_3년뒤_곳: b3.firms,
+            업체단위_3년뒤_지속률_pct: B.fl?.[1]?.[2] ?? null,
             신뢰구간_3년뒤_pct: [b3.lo, b3.hi],
             목록반영상한_3년뒤_pct: LNK.V5.upper_k3[B.t]?.upper_listed,
-            소비기한_중앙일수_일: DEEP.shelf_life_by_coarse_type[B.g]?.median_days,
+            대분류: B.g,
+            대분류_유통소비기한_중앙일수_일: DEEP.shelf_life_by_coarse_type[B.g]?.median_days,
           },
           신뢰구간_3년뒤_겹침여부: ciOverlap ? '겹침(이 자료만으로 두 유형 차이를 단정하기 어려움)' : '겹치지 않음',
         });
@@ -220,14 +228,68 @@ function createTools(collectedPayloads) {
           확인율_2년뒤_pct: d.k.k2.prod,
           확인율_3년뒤_pct: d.k.k3.prod,
           대상_3년뒤_개: d.k.k3.n,
-          업체_3년뒤_곳: d.k.k3.firms,
+          대상_업체수_3년뒤_곳: d.k.k3.firms,
+          업체단위_3년뒤_지속률_pct: d.fl?.[1]?.[2] ?? null,
           신뢰구간_3년뒤_pct: [d.k.k3.lo, d.k.k3.hi],
           전체식품기준선_3년뒤_pct: BASE_K3,
           단순상한_3년뒤_pct: d.k.k3.upper,
           목록반영상한_3년뒤_pct: u?.upper_listed,
           번호교체포함_3년뒤_pct: d.relink?.k3?.adj,
           업체보고없음중_폐업비중_3년뒤_pct: LNK.closure.k3_by_type[resolved]?.abs_closed,
-          소비기한_중앙일수_일: sh?.median_days,
+          대분류: d.g,
+          대분류_유통소비기한_중앙일수_일: sh?.median_days,
+          주의문구: CAVEAT,
+        });
+      },
+    }),
+
+    diagnoseCategoryStructure: tool({
+      description: '개별 제품 번호(SKU) 3년 확인율과 업체 단위 3년 지속률(fl)을 함께 비교해 초단기 SKU 회전형·이중 이탈형·장기 스테디셀러형·단일 품목 동조형 2x2 구조 진단, 3년 상태 5분류, 연도별 코호트 추이, 상태별 품목목록 잔존율(V5)을 반환한다.',
+      inputSchema: z.object({
+        typeName: z.string().describe('진단 대상 간편식 유형 (예: 밀키트, 햄버거, 김밥, 순대, 도시락, 탕)'),
+      }),
+      execute: async ({ typeName }) => {
+        const resolved = resolveTypeName(typeName);
+        if (!resolved) return record('diagnoseCategoryStructure', { found: false });
+        const d = D.find(x => x.t === resolved);
+        const k3 = d.k.k3;
+        const firmK3 = d.fl?.[1]?.[2] ?? null;
+        const firmN = d.fl?.[0]?.[2] ?? null;
+        const ratio = (firmK3 != null && k3.prod > 0) ? +(firmK3 / k3.prod).toFixed(1) : null;
+        let regime = '분류 대상 미만';
+        if (k3.n >= 100 && firmK3 != null) {
+          if (k3.prod < 22.1 && firmK3 >= 41.0) regime = '초단기 SKU 회전형(업체는 유지되며 개별 품목 번호만 빠르게 교체)';
+          else if (k3.prod < 25.0 && firmK3 < 41.0) regime = '이중 이탈형(제품 확인율과 업체 지속률이 모두 낮음)';
+          else if (ratio != null && ratio <= 1.2) regime = '단일 품목 동조형(업체 지속과 제품 확인율이 거의 일치)';
+          else regime = '장기 스테디셀러형(제품과 업체 모두 상대적으로 장기 유지)';
+        }
+        const cohortK3 = {};
+        for (const [yr, arr] of Object.entries(d.bf || {})) {
+          if (arr && arr.length > 3 && arr[3] != null) cohortK3[yr] = arr[3];
+        }
+        return record('diagnoseCategoryStructure', {
+          found: true,
+          식품유형: resolved,
+          별칭: nm(resolved),
+          구조유형: regime,
+          제품번호_3년뒤_확인율_pct: k3.prod,
+          업체단위_3년뒤_지속률_pct: firmK3,
+          업체단위_대상업체수_곳: firmN,
+          업체대비제품_배수: ratio,
+          상태5분류_3년뒤_pct: {
+            생산확인_pct: k3.prod,
+            생산량0_pct: k3.zero,
+            번호만없음_같은유형_pct: k3.same,
+            번호만없음_다른유형_pct: k3.oth,
+            업체보고없음_pct: k3.abs,
+          },
+          연도별코호트_3년뒤_pct: cohortK3,
+          전체_목록잔존율_상태별_V5_pct: {
+            생산확인_pct: LNK.V5.by_s3?.prod?.linked,
+            생산량0_pct: LNK.V5.by_s3?.zero?.linked,
+            번호만없음_같은유형_pct: LNK.V5.by_s3?.same?.linked,
+            업체보고없음_pct: LNK.V5.by_s3?.abs?.linked,
+          },
           주의문구: CAVEAT,
         });
       },
@@ -243,8 +305,11 @@ function buildModel(provider, modelId) {
 
 export function getModelChain(override = {}) {
   const chain = [];
-  if (override.provider && override.model) {
-    chain.push({ provider: override.provider, model: override.model });
+  if (override.provider) {
+    const defaultModel = override.provider === 'anthropic'
+      ? (process.env.AI_FALLBACK_MODEL || 'claude-haiku-4-5-20251001')
+      : (process.env.AI_PRIMARY_MODEL || 'gpt-4.1-mini');
+    chain.push({ provider: override.provider, model: override.model || defaultModel });
     return chain;
   }
   const p1 = process.env.AI_PRIMARY_PROVIDER || 'openai';
